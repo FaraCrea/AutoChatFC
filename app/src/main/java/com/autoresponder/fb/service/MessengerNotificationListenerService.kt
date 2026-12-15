@@ -44,6 +44,8 @@ import kotlinx.coroutines.withContext
 private const val AI_MIN_GAP_MILLIS = 8_000L
 private const val OWN_REPLY_TTL_MILLIS = 3 * 60_000L
 private const val MAX_QUEUED_PER_CONTACT = 3
+// Above this many remembered contacts, idle per-contact state is dropped to keep memory flat.
+private const val MAX_TRACKED_CONTACTS = 300
 private const val TAG = "MessengerListener"
 private const val PRIORITY_CHANNEL_ID = "autoresponder_priority"
 
@@ -167,6 +169,7 @@ class MessengerNotificationListenerService : NotificationListenerService() {
         // Messages for one contact are queued and answered one after another (the lock below), so a
         // quick "halo" + "ada?" + "harga?" burst is not dropped. Only a burst longer than
         // MAX_QUEUED_PER_CONTACT is cut, and that is logged.
+        pruneIdleContactState()
         val queued = contactQueued.getOrPut(stateKey) { java.util.concurrent.atomic.AtomicInteger(0) }
         if (queued.incrementAndGet() > MAX_QUEUED_PER_CONTACT) {
             queued.decrementAndGet()
@@ -206,6 +209,26 @@ class MessengerNotificationListenerService : NotificationListenerService() {
     }
 
     private val lastAiReplyAt = java.util.concurrent.ConcurrentHashMap<String, Long>()
+
+    /**
+     * The per-contact maps used to grow by one entry for every contact ever seen while the
+     * service ran (weeks, on a busy shop account). Drop entries for contacts with nothing in
+     * flight. Runs on the same thread that adds entries (onNotificationPosted), and an entry is
+     * only removed when its queue count is 0 and its lock is free, so no running work is
+     * affected.
+     */
+    private fun pruneIdleContactState() {
+        if (contactQueued.size < MAX_TRACKED_CONTACTS && lastAiReplyAt.size < MAX_TRACKED_CONTACTS) return
+        val now = System.currentTimeMillis()
+        val idle = contactQueued.filter { (key, count) ->
+            count.get() == 0 && contactLocks[key]?.isLocked != true
+        }.keys
+        idle.forEach { key ->
+            contactQueued.remove(key)
+            contactLocks.remove(key)
+        }
+        lastAiReplyAt.entries.removeIf { now - it.value > AI_MIN_GAP_MILLIS * 4 }
+    }
 
     // Last few texts this app itself sent per contact (with time), to recognise our own reply when
     // the chat app re-posts the conversation. Bounded: at most 3 per contact, 3-minute lifetime.
