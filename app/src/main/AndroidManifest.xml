@@ -86,7 +86,8 @@
         <activity
             android:name=".ui.ActivationActivity"
             android:label="Aktivasi"
-            android:exported="false" />
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
 
 
         <activity
