@@ -52,7 +52,13 @@ class StatisticsActivity : LockProtectedActivity() {
         binding.valMessagesReceived.text = s.messagesReceived.toString()
         binding.valResponseRate.text = "${s.responseRatePercent}%"
         binding.valRepliesToday.text = s.repliesToday.toString()
-        binding.valBestDay.text = s.bestDay?.let { "${it.cnt}x" } ?: "-"
+        // Used to show only a count, with no way to tell WHICH day it was.
+        binding.valBestDay.text = s.bestDay?.let { best ->
+            val head = "${best.cnt}x"
+            android.text.SpannableString("$head\n${best.day}").apply {
+                setSpan(android.text.style.RelativeSizeSpan(0.55f), head.length, length, 0)
+            }
+        } ?: "-"
         binding.valTimeSaved.text = formatDuration(s.timeSavedSeconds)
         binding.valUniqueContacts.text = s.uniqueContacts.toString()
         binding.valActiveRules.text = s.activeRules.toString()
@@ -66,7 +72,7 @@ class StatisticsActivity : LockProtectedActivity() {
         binding.textDistribution.text = if (total == 0) {
             "Belum ada data"
         } else {
-            "Individual: ${s.individualCount} (${s.individualCount * 100 / total}%)\n" +
+            "Pribadi: ${s.individualCount} (${s.individualCount * 100 / total}%)\n" +
                 "Grup/Marketplace: ${s.groupCount} (${s.groupCount * 100 / total}%)"
         }
 
@@ -87,7 +93,11 @@ class StatisticsActivity : LockProtectedActivity() {
         binding.textCommonTriggers.text = if (s.topRules.isEmpty()) {
             "Belum ada data"
         } else {
-            s.topRules.joinToString("\n") { "\"${it.matchedTriggerText ?: "?"}\" — ${it.cnt}x" }
+            // Shown as a share of all replies so it adds something the "Rule teratas" list doesn't.
+            s.topRules.joinToString("\n") {
+                val share = if (s.totalReplies > 0) it.cnt * 100 / s.totalReplies else 0
+                "\"${it.matchedTriggerText ?: "?"}\" — $share% dari semua balasan"
+            }
         }
     }
 
@@ -125,12 +135,12 @@ class StatisticsActivity : LockProtectedActivity() {
     }
 
     private fun formatDuration(totalSeconds: Int): String {
-        if (totalSeconds < 60) return "${totalSeconds}s"
+        if (totalSeconds < 60) return "${totalSeconds} dtk"
         val minutes = totalSeconds / 60
-        if (minutes < 60) return "${minutes}m"
+        if (minutes < 60) return "${minutes} mnt"
         val hours = minutes / 60
         val remainingMinutes = minutes % 60
-        return "${hours}h ${remainingMinutes}m"
+        return "${hours} jam ${remainingMinutes} mnt"
     }
 
     // Tracked and dismissed in onDestroy() so rotating the screen while this dialog is open

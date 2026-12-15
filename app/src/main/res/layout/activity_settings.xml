@@ -47,7 +47,7 @@
                     android:id="@+id/radioVersionAny"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Any (semua Messenger &amp; clone yang terdeteksi)"
+                    android:text="Semua (Messenger asli dan kloningan yang terdeteksi)"
                     android:checked="true" />
 
                 <RadioButton
@@ -62,7 +62,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
-                    android:text="Custom (isi package name sendiri)" />
+                    android:text="Pilih sendiri (isi package name)" />
 
             </RadioGroup>
 
@@ -129,7 +129,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Matching"
+                android:text="Pencocokan Pesan"
                 android:textColor="@color/accent"
                 android:textSize="18sp"
                 android:textStyle="bold" />
@@ -138,7 +138,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
-                android:text="Similarity threshold: seberapa mirip pesan harus dengan Teks Pemicu supaya rule Similarity match dianggap cocok. Semakin rendah, semakin longgar (menoleransi typo lebih banyak)."
+                android:text="Batas kemiripan: seberapa mirip pesan harus dengan Teks Pemicu supaya rule tipe Mirip dianggap cocok. Semakin rendah, semakin longgar (menoleransi typo lebih banyak)."
                 android:textColor="@color/text_primary"
                 android:textSize="13sp" />
 
@@ -262,7 +262,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
-                android:text="Custom answer replacements"
+                android:text="Ganti kata otomatis"
                 android:textColor="@color/text_primary"
                 android:textSize="14sp"
                 android:textStyle="bold" />
@@ -329,21 +329,21 @@
                     android:id="@+id/radioDefaultIndividual"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Individual" />
+                    android:text="Pribadi" />
 
                 <RadioButton
                     android:id="@+id/radioDefaultMarketplace"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="16dp"
-                    android:text="Marketplace" />
+                    android:text="Grup/Marketplace" />
 
                 <RadioButton
                     android:id="@+id/radioDefaultBoth"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="16dp"
-                    android:text="Both"
+                    android:text="Keduanya"
                     android:checked="true" />
 
             </RadioGroup>
@@ -536,7 +536,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Automation"
+                android:text="Otomasi"
                 android:textColor="@color/accent"
                 android:textSize="18sp"
                 android:textStyle="bold" />
@@ -582,7 +582,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
-                android:text="Proteksi loop auto-reply antar bot" />
+                android:text="Cegah balas-membalas tanpa henti dengan bot lain" />
 
             <TextView
                 android:layout_width="match_parent"
@@ -727,7 +727,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
-                android:text="App Lock (pakai PIN/pola/biometrik HP)" />
+                android:text="Kunci aplikasi (pakai PIN, pola, atau sidik jari HP)" />
 
             <TextView
                 android:layout_width="match_parent"
@@ -793,7 +793,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
-                android:text="Simpan/pulihkan semua Pengaturan di halaman ini (bukan Rule — Rule punya Export/Import sendiri di menu Kelola Rule). Berguna kalau pindah HP atau install ulang."
+                android:text="Simpan/pulihkan semua Pengaturan di halaman ini (bukan Rule — Rule punya menu Simpan/Ambil sendiri di halaman Kelola Rule). Berguna kalau pindah HP atau install ulang."
                 android:textColor="@color/text_primary"
                 android:textSize="13sp" />
 
@@ -808,7 +808,7 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="Export" />
+                    android:text="Simpan ke file" />
 
                 <Button
                     android:id="@+id/buttonImportSettings"
@@ -816,7 +816,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginStart="12dp"
                     android:layout_weight="1"
-                    android:text="Import" />
+                    android:text="Ambil dari file" />
 
             </LinearLayout>
 

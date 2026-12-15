@@ -289,6 +289,14 @@ abstract class CardPageActivity : LockProtectedActivity() {
 
     protected fun TextInputEditText.parentLayout(): View = parent.parent as View
 
+    /** Hides a secret (passphrase, API key) behind dots with an eye icon to show it. Used to be
+     * plain text, readable by anyone looking over the user's shoulder. */
+    protected fun TextInputEditText.asSecret(): TextInputEditText {
+        inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
+        (parent.parent as? TextInputLayout)?.endIconMode = TextInputLayout.END_ICON_PASSWORD_TOGGLE
+        return this
+    }
+
     protected fun outlinedButton(label: String, onClick: (View) -> Unit) =
         MaterialButton(this, null, com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
             text = label

@@ -91,7 +91,7 @@ class DataSettingsActivity : CardPageActivity() {
             ) { c ->
                 editStockUrls = field("URL file stok per cabang (raw GitHub), satu per baris", config.stockUrls, true)
                 c.addView(editStockUrls.parentLayout())
-                editStockPass = field("Passphrase file (kosongkan kalau tidak dienkripsi)", config.stockPassphrase, false)
+                editStockPass = field("Passphrase file (kosongkan kalau tidak dienkripsi)", config.stockPassphrase, false).asSecret()
                 c.addView(editStockPass.parentLayout())
                 editInfoUrl = field("URL file info produk (teks, bagian [KODE]) — opsional", config.infoUrl, true)
                 c.addView(editInfoUrl.parentLayout())
@@ -142,20 +142,13 @@ class DataSettingsActivity : CardPageActivity() {
                 template("searchText", "Jawaban pencarian produk  ({pencarian} {daftar})", dc.searchText)
                 template("searchLineText", "Baris tiap produk hasil pencarian  ({kode} {nama} {harga} {status})", dc.searchLineText)
                 templates.addView(outlinedButton("Kembalikan teks bawaan") {
-                    val d = DataAnswerConfig()
-                    dataFields["readyText"]?.setText(d.readyText)
-                    dataFields["emptyText"]?.setText(d.emptyText)
-                    dataFields["mixedText"]?.setText(d.mixedText)
-                    dataFields["priceText"]?.setText(d.priceText)
-                    dataFields["specText"]?.setText(d.specText)
-                    dataFields["lineReadyText"]?.setText(d.lineReadyText)
-                    dataFields["lineEmptyText"]?.setText(d.lineEmptyText)
-                    dataFields["lineMissingText"]?.setText(d.lineMissingText)
-                    dataFields["handoffWords"]?.setText(d.handoffWords)
-                    dataFields["handoffText"]?.setText(d.handoffText)
-                    dataFields["searchText"]?.setText(d.searchText)
-                    dataFields["searchLineText"]?.setText(d.searchLineText)
-                    snack("Teks bawaan dikembalikan. Tekan Simpan.")
+                    // Overwrote every customised answer with one tap and no warning.
+                    AlertDialog.Builder(this@DataSettingsActivity)
+                        .setTitle("Kembalikan teks bawaan?")
+                        .setMessage("Semua teks jawaban yang sudah kamu ubah akan diganti teks bawaan. Perubahan baru tersimpan setelah kamu menekan Simpan.")
+                        .setPositiveButton("Kembalikan") { _, _ -> restoreDefaultTemplates() }
+                        .setNegativeButton("Batal", null)
+                        .show()
                 })
                 val toggle = outlinedButton("Ubah teks jawaban") { }
                 toggle.setOnClickListener {
@@ -218,7 +211,7 @@ class DataSettingsActivity : CardPageActivity() {
                     "Passphrase", "Passphrase backup",
                     "Kata sandi yang mengunci backup, sama dengan di halaman Balasan AI. Minimal 6 karakter. Kalau lupa, backup tidak bisa dipulihkan. Saat restore di HP lain, isi passphrase yang SAMA."
                 ))
-                editBackupPass = field("Passphrase backup (min. 6 karakter)", settings.aiBackupPassphrase, false)
+                editBackupPass = field("Passphrase backup (min. 6 karakter)", settings.aiBackupPassphrase, false).asSecret()
                 c.addView(editBackupPass.parentLayout())
                 c.addView(labelWithInfo(
                     "Backup ke GitHub", "Cara backup",
@@ -404,5 +397,22 @@ class DataSettingsActivity : CardPageActivity() {
     override fun onPause() {
         super.onPause()
         if (::switchData.isInitialized && !skipSaveOnPause && dirty) saveNow(announce = false)
+    }
+
+    private fun restoreDefaultTemplates() {
+        val d = DataAnswerConfig()
+        dataFields["readyText"]?.setText(d.readyText)
+        dataFields["emptyText"]?.setText(d.emptyText)
+        dataFields["mixedText"]?.setText(d.mixedText)
+        dataFields["priceText"]?.setText(d.priceText)
+        dataFields["specText"]?.setText(d.specText)
+        dataFields["lineReadyText"]?.setText(d.lineReadyText)
+        dataFields["lineEmptyText"]?.setText(d.lineEmptyText)
+        dataFields["lineMissingText"]?.setText(d.lineMissingText)
+        dataFields["handoffWords"]?.setText(d.handoffWords)
+        dataFields["handoffText"]?.setText(d.handoffText)
+        dataFields["searchText"]?.setText(d.searchText)
+        dataFields["searchLineText"]?.setText(d.searchLineText)
+        snack("Teks bawaan dikembalikan. Tekan Simpan.")
     }
 }

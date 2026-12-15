@@ -23,7 +23,9 @@ import com.autoresponder.fb.data.RuleRepository
 import com.autoresponder.fb.data.toExportList
 import com.autoresponder.fb.data.toRule
 import com.autoresponder.fb.databinding.ActivityRuleListBinding
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
@@ -115,6 +117,17 @@ class RuleListActivity : LockProtectedActivity() {
             }
         }
         adapter.submitList(filtered)
+        updateEmptyState(filtered.isEmpty())
+    }
+
+    // A blank screen gave a first-time user no hint what to do next.
+    private fun updateEmptyState(isEmpty: Boolean) {
+        binding.textEmptyRules.visibility = if (isEmpty) android.view.View.VISIBLE else android.view.View.GONE
+        binding.textEmptyRules.text = when {
+            allRules.isEmpty() -> "Belum ada rule.\nTekan tombol Rule Baru di bawah untuk membuat balasan otomatis pertama kamu."
+            currentQuery.isNotBlank() -> "Tidak ada rule yang cocok dengan \"$currentQuery\"."
+            else -> "Belum ada rule untuk aplikasi ini."
+        }
     }
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
@@ -145,33 +158,81 @@ class RuleListActivity : LockProtectedActivity() {
 
     private fun exportRulesTo(uri: Uri) {
         lifecycleScope.launch {
-            val rules = repository.getAllOnce()
-            val exportList = rules.toExportList()
-            val text = json.encodeToString(exportList)
-            contentResolver.openOutputStream(uri)?.use { out ->
-                out.write(text.toByteArray())
+            val result = runCatching {
+                val rules = repository.getAllOnce()
+                val text = json.encodeToString(rules.toExportList())
+                // File I/O off the main thread: a slow cloud/SD provider would otherwise freeze
+                // the screen (and could trigger an ANR) while the JSON is written.
+                withContext(Dispatchers.IO) {
+                    contentResolver.openOutputStream(uri)?.use { out -> out.write(text.toByteArray()) }
+                        ?: error("no stream")
+                }
+                rules.size
             }
-            Toast.makeText(this@RuleListActivity, "${rules.size} rule diekspor", Toast.LENGTH_SHORT).show()
+            val message = result.fold(
+                onSuccess = { "$it rule berhasil disimpan ke file" },
+                onFailure = { "Gagal menyimpan file. Coba pilih lokasi lain." }
+            )
+            Toast.makeText(this@RuleListActivity, message, Toast.LENGTH_SHORT).show()
         }
     }
 
     private fun importRulesFrom(uri: Uri) {
         lifecycleScope.launch {
-            runCatching {
-                val text = contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }
-                    ?: return@runCatching
-                val imported: List<RuleExport> = json.decodeFromString(text)
-                repository.insertAllFromExport(imported) { it.toRule() }
-                Toast.makeText(
-                    this@RuleListActivity,
-                    "${imported.size} rule diimpor",
-                    Toast.LENGTH_SHORT
-                ).show()
-            }.onFailure {
+            val parsed = runCatching {
+                val text = withContext(Dispatchers.IO) {
+                    contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }
+                } ?: error("no stream")
+                json.decodeFromString<List<RuleExport>>(text)
+            }.getOrNull()
+            if (parsed == null) {
                 Toast.makeText(this@RuleListActivity, "Import gagal: file tidak valid", Toast.LENGTH_SHORT).show()
+                return@launch
             }
+            if (parsed.isEmpty()) {
+                Toast.makeText(this@RuleListActivity, "File tidak berisi rule", Toast.LENGTH_SHORT).show()
+                return@launch
+            }
+            askImportMode(parsed)
         }
     }
+
+    // Importing the same backup twice used to silently double every rule. The old additive
+    // behaviour is kept as an option; the default now updates rules with the same trigger.
+    private fun askImportMode(imported: List<RuleExport>) {
+        if (isFinishing || isDestroyed) return
+        currentImportDialog?.dismiss()
+        currentImportDialog = AlertDialog.Builder(this)
+            .setTitle("Impor ${imported.size} rule")
+            .setItems(
+                arrayOf(
+                    "Gabungkan (rule dengan pemicu sama diperbarui)",
+                    "Tambahkan semua sebagai rule baru"
+                )
+            ) { _, which -> runImport(imported, merge = which == 0) }
+            .setNegativeButton("Batal", null)
+            .create()
+            .also { it.show() }
+    }
+
+    private fun runImport(imported: List<RuleExport>, merge: Boolean) {
+        lifecycleScope.launch {
+            val message = runCatching {
+                if (merge) {
+                    val (added, updated) = repository.mergeFromExport(imported, { it.toRule() }) { patterns ->
+                        patterns.map { it.trim().lowercase() }.sorted()
+                    }
+                    "$added rule baru, $updated rule diperbarui"
+                } else {
+                    repository.insertAllFromExport(imported) { it.toRule() }
+                    "${imported.size} rule ditambahkan"
+                }
+            }.getOrElse { "Import gagal: file tidak valid" }
+            Toast.makeText(this@RuleListActivity, message, Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private var currentImportDialog: AlertDialog? = null
 
     // Guards against two delete-confirm dialogs ending up stacked on screen at once — e.g.
     // swiping row A then immediately swiping row B (or tapping its trash icon) before dismissing
@@ -183,6 +244,7 @@ class RuleListActivity : LockProtectedActivity() {
         // Rotating the screen (or any other Activity destruction) while this dialog is open
         // would otherwise leak its window (WindowLeaked).
         currentDeleteDialog?.dismiss()
+        currentImportDialog?.dismiss()
     }
 
     private fun confirmDelete(rule: Rule, onCancelled: (() -> Unit)? = null) {
@@ -215,15 +277,21 @@ class RuleListActivity : LockProtectedActivity() {
 
     private fun duplicateRule(rule: Rule) {
         lifecycleScope.launch {
-            val copiedVariants = listOf("${rule.triggerText} (salinan)") + rule.triggerVariants.drop(1)
-            repository.save(rule.copy(id = 0, triggerVariants = copiedVariants))
-            Toast.makeText(this@RuleListActivity, "Rule diduplikasi", Toast.LENGTH_SHORT).show()
+            // Keep the trigger exactly as it was (adding " (salinan)" changed what the copy
+            // matches). The copy starts switched OFF so two identical rules never both fire;
+            // the user edits it and turns it on when ready.
+            repository.save(rule.copy(id = 0, enabled = false))
+            Toast.makeText(
+                this@RuleListActivity,
+                "Salinan dibuat dalam keadaan nonaktif. Ubah lalu aktifkan.",
+                Toast.LENGTH_LONG
+            ).show()
         }
     }
 
     private fun attachSwipeToDelete() {
         val background = ContextCompat.getDrawable(this, android.R.drawable.ic_menu_delete)
-        val swipeBackgroundPaint = android.graphics.Paint().apply { color = Color.parseColor("#FF7A59") }
+        val swipeBackgroundPaint = android.graphics.Paint().apply { color = ContextCompat.getColor(this@RuleListActivity, com.autoresponder.fb.R.color.accent_warm) }
         val callback = object : ItemTouchHelper.SimpleCallback(0, ItemTouchHelper.LEFT) {
             override fun onMove(
                 recyclerView: RecyclerView,

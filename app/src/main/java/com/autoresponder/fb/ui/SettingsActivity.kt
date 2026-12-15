@@ -414,8 +414,11 @@ class SettingsActivity : LockProtectedActivity() {
         }
         settings.defaultSpecificContacts = binding.editDefaultSpecificContacts.text.toString().trim()
         settings.defaultIgnoredContacts = binding.editDefaultIgnoredContacts.text.toString().trim()
-        settings.defaultDelayMin = binding.editDefaultDelayMin.text.toString().toIntOrNull() ?: 0
-        settings.defaultDelayMax = binding.editDefaultDelayMax.text.toString().toIntOrNull() ?: 0
+        // A max lower than the min (or a negative value) produced an invalid delay range for
+        // every new rule. Clamp both, the same way the rule editor already does.
+        val delayMin = (binding.editDefaultDelayMin.text.toString().toIntOrNull() ?: 0).coerceAtLeast(0)
+        settings.defaultDelayMin = delayMin
+        settings.defaultDelayMax = (binding.editDefaultDelayMax.text.toString().toIntOrNull() ?: 0).coerceAtLeast(delayMin)
 
         settings.typingSimulationEnabled = binding.checkTypingSimulation.isChecked
         settings.screenOnWhenReplying = binding.checkScreenOnWhenReplying.isChecked
@@ -430,10 +433,11 @@ class SettingsActivity : LockProtectedActivity() {
         settings.strictKeywords = StrictGate.parseKeywords(binding.editStrictKeywords.text.toString()).joinToString("\n")
 
         settings.preventRepeatingRulesEnabled = binding.checkPreventRepeating.isChecked
-        settings.preventRepeatingRulesSeconds = binding.editPreventRepeatingSeconds.text.toString().toIntOrNull() ?: 0
+        settings.preventRepeatingRulesSeconds = (binding.editPreventRepeatingSeconds.text.toString().toIntOrNull() ?: 0).coerceAtLeast(0)
         settings.loopGuardEnabled = binding.checkLoopGuard.isChecked
-        settings.loopGuardMaxReplies = binding.editLoopGuardMaxReplies.text.toString().toIntOrNull() ?: 20
-        settings.loopGuardWindowMinutes = binding.editLoopGuardWindowMinutes.text.toString().toIntOrNull() ?: 60
+        // 0 here silently blocked every single reply while the loop guard was on.
+        settings.loopGuardMaxReplies = (binding.editLoopGuardMaxReplies.text.toString().toIntOrNull() ?: 20).coerceAtLeast(1)
+        settings.loopGuardWindowMinutes = (binding.editLoopGuardWindowMinutes.text.toString().toIntOrNull() ?: 60).coerceAtLeast(1)
         settings.automationIgnoreCommand = binding.editAutomationIgnoreCommand.text.toString().trim()
         settings.automationUnignoreCommand = binding.editAutomationUnignoreCommand.text.toString().trim()
         saveGithubFields()
