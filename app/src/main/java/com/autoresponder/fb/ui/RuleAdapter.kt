@@ -6,6 +6,7 @@ import android.view.ViewGroup
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
+import com.autoresponder.fb.data.MatchType
 import com.autoresponder.fb.data.Platform
 import com.autoresponder.fb.data.Rule
 import com.autoresponder.fb.databinding.ItemRuleBinding
@@ -32,7 +33,7 @@ class RuleAdapter(
         fun bind(rule: Rule) {
             binding.textTrigger.text = rule.triggerVariants.joinToString(" / ")
             binding.textReply.text = rule.replyText
-            binding.textMeta.text = "${rule.matchType} · ${if (rule.enabled) "Aktif" else "Nonaktif"}"
+            binding.textMeta.text = "${matchLabel(rule.matchType)} · ${if (rule.enabled) "Aktif" else "Nonaktif"}"
             // Switch state is set with the listener detached, then re-attached, so binding a row (or a
             // DiffUtil refresh) never counts as the user flipping it.
             binding.switchEnabled.setOnCheckedChangeListener(null)
@@ -63,6 +64,15 @@ class RuleAdapter(
     }
 
     companion object {
+        /** Plain-language name instead of the raw enum constant (EXACT, WILDCARD, ...). */
+        private fun matchLabel(type: MatchType): String = when (type) {
+            MatchType.EXACT -> "Sama persis"
+            MatchType.WILDCARD -> "Wildcard (*)"
+            MatchType.SIMILARITY -> "Mirip"
+            MatchType.REGEX -> "RegEx"
+            MatchType.WELCOME -> "Sambutan kontak baru"
+        }
+
         private val DIFF_CALLBACK = object : DiffUtil.ItemCallback<Rule>() {
             override fun areItemsTheSame(oldItem: Rule, newItem: Rule) = oldItem.id == newItem.id
             override fun areContentsTheSame(oldItem: Rule, newItem: Rule) = oldItem == newItem

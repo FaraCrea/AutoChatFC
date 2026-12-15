@@ -62,6 +62,7 @@ class SettingsActivity : LockProtectedActivity() {
         // Otherwise rotating the screen (or any other Activity destruction) while a dialog
         // built via showDialogExclusive() is open leaks its window (WindowLeaked).
         currentDialog?.dismiss()
+        if (::formGuard.isInitialized) formGuard.dismiss()
     }
 
     private val json = Json { prettyPrint = true; ignoreUnknownKeys = true }
@@ -112,7 +113,13 @@ class SettingsActivity : LockProtectedActivity() {
 
         binding.buttonAbout.setOnClickListener { startActivity(Intent(this, AboutActivity::class.java)) }
         binding.buttonSaveSettings.setOnClickListener { save() }
+
+        // Warns before leaving with unsaved changes (the form is long; Back used to drop it all silently).
+        formGuard = FormGuard(this, binding.root) { save() }
+        binding.root.post { formGuard.markClean() }
     }
+
+    private lateinit var formGuard: FormGuard
 
     private fun saveGithubFields() {
         settings.githubToken = binding.editGithubToken.text.toString().trim()
@@ -225,6 +232,8 @@ class SettingsActivity : LockProtectedActivity() {
             val imported: SettingsExport = json.decodeFromString(text)
             settings.applyImport(imported)
             populateFromSettings()
+            // The imported values are already saved, so the form is back in sync with storage.
+            if (::formGuard.isInitialized) formGuard.markClean()
             Toast.makeText(this, "Pengaturan diimpor", Toast.LENGTH_SHORT).show()
         }.onFailure {
             Toast.makeText(this, "Import gagal: file tidak valid", Toast.LENGTH_SHORT).show()

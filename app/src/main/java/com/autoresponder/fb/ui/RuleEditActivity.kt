@@ -39,11 +39,14 @@ class RuleEditActivity : LockProtectedActivity() {
     // never actually filled in, so gating solely on "is this a recreation" would permanently skip
     // population and leave the user staring at a blank form for a rule that has real saved data.
     private var formPopulated = false
+    private lateinit var formGuard: FormGuard
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivityRuleEditBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        title = if (intent.getLongExtra(EXTRA_RULE_ID, -1L) != -1L) "Edit Rule" else "Rule Baru"
+        formGuard = FormGuard(this, binding.root) { save() }
         val wasFormPopulated = savedInstanceState?.getBoolean(KEY_FORM_POPULATED, false) ?: false
 
         repository = RuleRepository(applicationContext)
@@ -114,7 +117,10 @@ class RuleEditActivity : LockProtectedActivity() {
                 applyDefaultsForNewRule()
                 formPopulated = true
             }
+            // Baseline for the "unsaved changes" guard — taken after the form is filled in.
+            binding.root.post { formGuard.markClean() }
         }
+        binding.buttonPickScheduleDays.setOnClickListener { showDayPicker() }
 
         binding.buttonSave.setOnClickListener { save() }
         binding.buttonDelete.setOnClickListener { delete() }
@@ -149,6 +155,28 @@ class RuleEditActivity : LockProtectedActivity() {
     override fun onDestroy() {
         super.onDestroy()
         currentInfoDialog?.dismiss()
+        if (::formGuard.isInitialized) formGuard.dismiss()
+    }
+
+    /** Tick-the-days picker, so nobody has to know that Monday is typed "MON". */
+    private fun showDayPicker() {
+        val codes = arrayOf("MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN")
+        val names = arrayOf("Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu")
+        val current = binding.editScheduleDays.text.toString().split(",")
+            .map { it.trim().uppercase() }.filter { it.isNotEmpty() }
+        val checked = BooleanArray(codes.size) { codes[it] in current }
+        currentInfoDialog?.dismiss()
+        currentInfoDialog = AlertDialog.Builder(this)
+            .setTitle("Pilih hari aktif")
+            .setMultiChoiceItems(names, checked) { _, which, isChecked -> checked[which] = isChecked }
+            .setPositiveButton("Pakai") { _, _ ->
+                val picked = codes.filterIndexed { i, _ -> checked[i] }
+                // Every day ticked is the same as none ticked ("all days"), so keep the field empty.
+                binding.editScheduleDays.setText(if (picked.size == codes.size) "" else picked.joinToString(","))
+            }
+            .setNeutralButton("Semua hari") { _, _ -> binding.editScheduleDays.setText("") }
+            .setNegativeButton("Batal", null)
+            .show()
     }
 
     private fun showPlaceholderPicker() {
@@ -194,6 +222,11 @@ class RuleEditActivity : LockProtectedActivity() {
     }
 
     private fun applyDefaultsForNewRule() {
+        // A new rule starts on every platform — one less thing to figure out before the first Save.
+        binding.checkPlatformFacebook.isChecked = true
+        binding.checkPlatformWhatsapp.isChecked = true
+        binding.checkPlatformTelegram.isChecked = true
+        binding.checkPlatformInstagram.isChecked = true
         binding.editSpecificContacts.setText(settings.defaultSpecificContacts)
         binding.editIgnoredContacts.setText(settings.defaultIgnoredContacts)
         binding.editDelayMin.setText(settings.defaultDelayMin.toString())
@@ -226,10 +259,13 @@ class RuleEditActivity : LockProtectedActivity() {
         binding.editSpecificContacts.setText(rule.specificContacts)
         binding.editIgnoredContacts.setText(rule.ignoredContacts)
         val selectedPlatforms = rule.platforms.split(",").map { it.trim() }.filter { it.isNotEmpty() }
-        binding.checkPlatformFacebook.isChecked = selectedPlatforms.contains(Platform.FACEBOOK.name)
-        binding.checkPlatformWhatsapp.isChecked = selectedPlatforms.contains(Platform.WHATSAPP.name)
-        binding.checkPlatformTelegram.isChecked = selectedPlatforms.contains(Platform.TELEGRAM.name)
-        binding.checkPlatformInstagram.isChecked = selectedPlatforms.contains(Platform.INSTAGRAM.name)
+        // An empty platform list means "every platform" (Rule.appliesToPlatform) — show it as all
+        // ticked, otherwise an older/imported rule could not be saved until the user guessed why.
+        val allPlatforms = selectedPlatforms.isEmpty()
+        binding.checkPlatformFacebook.isChecked = allPlatforms || selectedPlatforms.contains(Platform.FACEBOOK.name)
+        binding.checkPlatformWhatsapp.isChecked = allPlatforms || selectedPlatforms.contains(Platform.WHATSAPP.name)
+        binding.checkPlatformTelegram.isChecked = allPlatforms || selectedPlatforms.contains(Platform.TELEGRAM.name)
+        binding.checkPlatformInstagram.isChecked = allPlatforms || selectedPlatforms.contains(Platform.INSTAGRAM.name)
 
         binding.checkSchedule.isChecked = rule.scheduleEnabled
         binding.editScheduleDays.setText(rule.scheduleDays)
@@ -315,10 +351,13 @@ class RuleEditActivity : LockProtectedActivity() {
     }
 
     private fun save() {
+        val welcome = binding.radioWelcome.isChecked
         val triggerVariants = binding.editTrigger.text.toString()
             .split("\n")
             .map { it.trim() }
             .filter { it.isNotEmpty() }
+            // "Welcome" ignores the trigger text entirely, so don't make the user invent one.
+            .ifEmpty { if (welcome) listOf("Pesan pertama (kontak baru)") else emptyList() }
         val rawReply = binding.editReply.text.toString()
         val replyVariants = if (binding.switchReplyPerLine.isChecked) {
             rawReply.split("\n").map { it.trim() }.filter { it.isNotEmpty() }
@@ -326,11 +365,15 @@ class RuleEditActivity : LockProtectedActivity() {
             listOf(rawReply.trim()).filter { it.isNotEmpty() }
         }
         if (triggerVariants.isEmpty()) {
+            binding.editTrigger.error = "Wajib diisi"
+            binding.editTrigger.requestFocus()
             Toast.makeText(this, "Isi teks pemicu — belum disimpan", Toast.LENGTH_LONG).show()
             binding.scrollRuleEdit.post { binding.scrollRuleEdit.smoothScrollTo(0, binding.editTrigger.top) }
             return
         }
         if (replyVariants.isEmpty()) {
+            binding.editReply.error = "Wajib diisi"
+            binding.editReply.requestFocus()
             Toast.makeText(this, "Isi teks balasan — belum disimpan", Toast.LENGTH_LONG).show()
             binding.scrollRuleEdit.post { binding.scrollRuleEdit.smoothScrollTo(0, binding.editReply.top) }
             return
@@ -393,15 +436,27 @@ class RuleEditActivity : LockProtectedActivity() {
             } else {
                 repository.update(rule)
             }
+            Toast.makeText(this@RuleEditActivity, "Rule disimpan", Toast.LENGTH_SHORT).show()
+            formGuard.dismiss()
             finish()
         }
     }
 
     private fun delete() {
         val rule = existingRule ?: return
-        lifecycleScope.launch {
-            repository.delete(rule)
-            finish()
-        }
+        currentInfoDialog?.dismiss()
+        currentInfoDialog = AlertDialog.Builder(this)
+            .setTitle("Hapus rule ini?")
+            .setMessage("Rule \"${rule.triggerText}\" akan dihapus permanen dan tidak bisa dikembalikan.")
+            .setPositiveButton("Hapus") { _, _ ->
+                lifecycleScope.launch {
+                    repository.delete(rule)
+                    Toast.makeText(this@RuleEditActivity, "Rule dihapus", Toast.LENGTH_SHORT).show()
+                    formGuard.dismiss()
+                    finish()
+                }
+            }
+            .setNegativeButton("Batal", null)
+            .show()
     }
 }

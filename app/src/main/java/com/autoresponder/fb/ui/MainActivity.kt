@@ -44,9 +44,12 @@ class MainActivity : LockProtectedActivity() {
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
+        binding.textVersion.text = "AutoChat FC v${com.autoresponder.fb.BuildConfig.VERSION_NAME}"
         binding.switchMasterEnabled.isChecked = settings.masterEnabled
+        updateMasterStatus()
         binding.switchMasterEnabled.setOnCheckedChangeListener { _, isChecked ->
             settings.masterEnabled = isChecked
+            updateMasterStatus()
         }
 
         binding.buttonGrantAccess.setOnClickListener {
@@ -130,6 +133,14 @@ class MainActivity : LockProtectedActivity() {
         }
     }
 
+    /** One plain sentence under the main switch so nobody has to guess what ON/OFF means. */
+    private fun updateMasterStatus() {
+        binding.textMasterStatus.text = if (binding.switchMasterEnabled.isChecked)
+            "Menyala — pesan masuk dibalas otomatis sesuai rule"
+        else
+            "Mati — tidak ada pesan yang dibalas"
+    }
+
     private fun formatTime(millis: Long): String =
         SimpleDateFormat("HH:mm", Locale.getDefault()).format(millis)
 
@@ -160,7 +171,9 @@ class MainActivity : LockProtectedActivity() {
         binding.switchMasterEnabled.isChecked = settings.masterEnabled
         binding.switchMasterEnabled.setOnCheckedChangeListener { _, isChecked ->
             settings.masterEnabled = isChecked
+            updateMasterStatus()
         }
+        updateMasterStatus()
         updateStatus()
         updateSnoozeStatus()
     }

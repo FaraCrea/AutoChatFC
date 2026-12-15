@@ -3,25 +3,25 @@
     xmlns:app="http://schemas.android.com/apk/res-auto">
     <item
         android:id="@+id/action_search"
-        android:title="Search"
+        android:title="Cari rule"
         android:icon="@android:drawable/ic_menu_search"
         app:showAsAction="always|collapseActionView"
         app:actionViewClass="androidx.appcompat.widget.SearchView" />
     <item
         android:id="@+id/action_test_rules"
-        android:title="Test Rules"
+        android:title="Uji rule"
         android:icon="@android:drawable/ic_menu_send"
         app:showAsAction="always" />
     <item
         android:id="@+id/action_statistics"
-        android:title="Statistics" />
+        android:title="Statistik" />
     <item
         android:id="@+id/action_activity_log"
         android:title="Aktivitas Terakhir" />
     <item
         android:id="@+id/action_export"
-        android:title="Export rules" />
+        android:title="Ekspor rule (simpan ke file)" />
     <item
         android:id="@+id/action_import"
-        android:title="Import rules" />
+        android:title="Impor rule (dari file)" />
 </menu>

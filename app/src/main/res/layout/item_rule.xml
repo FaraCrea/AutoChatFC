@@ -128,19 +128,21 @@
 
         <ImageButton
             android:id="@+id/buttonDuplicateRule"
-            android:layout_width="40dp"
-            android:layout_height="36dp"
+            android:layout_width="48dp"
+            android:layout_height="40dp"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="Duplikat rule"
-            android:src="@android:drawable/ic_menu_add" />
+            android:padding="8dp"
+            android:src="@drawable/ic_action_copy" />
 
         <ImageButton
             android:id="@+id/buttonDeleteRule"
-            android:layout_width="40dp"
-            android:layout_height="36dp"
+            android:layout_width="48dp"
+            android:layout_height="40dp"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/delete"
-            android:src="@android:drawable/ic_menu_delete" />
+            android:padding="8dp"
+            android:src="@drawable/ic_action_delete" />
 
     </LinearLayout>
 

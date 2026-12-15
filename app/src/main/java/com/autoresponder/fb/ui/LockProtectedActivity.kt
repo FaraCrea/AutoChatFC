@@ -29,6 +29,16 @@ abstract class LockProtectedActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         lockSettings = SettingsPrefs(applicationContext)
+        // Every inner screen gets a "<-" in the top bar (the dashboard / gate screens are the
+        // task root and don't). A first-time user can always see how to go back.
+        supportActionBar?.setDisplayHomeAsUpEnabled(!isTaskRoot)
+    }
+
+    // Routed through the back dispatcher so screens that guard unsaved changes behave the same
+    // for the top-bar arrow as for the system back gesture.
+    override fun onSupportNavigateUp(): Boolean {
+        onBackPressedDispatcher.onBackPressed()
+        return true
     }
 
     override fun onResume() {

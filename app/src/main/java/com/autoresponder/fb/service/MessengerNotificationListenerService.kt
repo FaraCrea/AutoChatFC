@@ -51,7 +51,8 @@ class MessengerNotificationListenerService : NotificationListenerService() {
     private lateinit var settings: SettingsPrefs
     private lateinit var conditionChecker: DeviceConditionChecker
     private lateinit var statsRepository: StatsRepository
-    private val scope = CoroutineScope(Dispatchers.IO)
+    // SupervisorJob: one failing reply must never cancel the scope and silently stop every later one.
+    private val scope = CoroutineScope(kotlinx.coroutines.SupervisorJob() + Dispatchers.IO)
 
     // Avoid re-processing the exact same (notification key, message text) pair repeatedly —
     // NOT just the notification key, since apps like WhatsApp reuse one stable key per
@@ -97,6 +98,12 @@ class MessengerNotificationListenerService : NotificationListenerService() {
         super.onListenerDisconnected()
         Log.w(TAG, "Notification listener access revoked (OEM task-killer or user action)")
         showAccessRevokedNotification(applicationContext)
+        // Ask the system to bind us again right away: if the disconnect was only an OEM
+        // task-killer, auto-reply comes back by itself. No polling or wake lock involved, so it
+        // costs no battery; if access was truly revoked the system simply ignores the request.
+        runCatching {
+            requestRebind(android.content.ComponentName(this, MessengerNotificationListenerService::class.java))
+        }
     }
 
     override fun onNotificationPosted(sbn: StatusBarNotification) {
@@ -467,7 +474,11 @@ class MessengerNotificationListenerService : NotificationListenerService() {
                     )
                     return true
                 }
-                lastAiReplyAt[aiKey] = System.currentTimeMillis()
+                val now = System.currentTimeMillis()
+                lastAiReplyAt[aiKey] = now
+                // Entries older than the AI spacing window can never matter again; dropping them
+                // keeps this map from growing with every contact the service ever answered.
+                if (lastAiReplyAt.size > 200) lastAiReplyAt.entries.removeAll { now - it.value > 10 * 60_000L }
                 val tag = when {
                     outcome.keyLabel == ReplyOrchestrator.DATA_LABEL -> "DATA"
                     outcome.keyLabel == AiReplier.TEMPLATE_LABEL -> "TEMPLATE"

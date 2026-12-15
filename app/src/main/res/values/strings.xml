@@ -11,5 +11,5 @@
     <string name="match_type">Tipe Pencocokan</string>
     <string name="save">Simpan</string>
     <string name="delete">Hapus</string>
-    <string name="enabled">Aktif</string>
+    <string name="enabled">Rule ini aktif</string>
 </resources>

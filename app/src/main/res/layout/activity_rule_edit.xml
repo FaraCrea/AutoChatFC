@@ -1,10 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/background"
+    android:orientation="vertical">
+
+    <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/scrollRuleEdit"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="@color/background">
+    android:layout_height="0dp"
+    android:layout_weight="1"
+    android:clipToPadding="false">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -315,7 +323,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
-                android:text="+ Sisipkan Data" />
+                android:text="+ Sisipkan data otomatis (nama, jam, dll)" />
 
             <TextView
                 android:layout_width="wrap_content"
@@ -443,7 +451,7 @@
                     android:id="@+id/radioIndividual"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Individual" />
+                    android:text="Chat pribadi" />
 
                 <RadioButton
                     android:id="@+id/radioMarketplace"
@@ -457,7 +465,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="16dp"
-                    android:text="Both"
+                    android:text="Semua"
                     android:checked="true" />
 
             </RadioGroup>
@@ -506,7 +514,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Conditions"
+                android:text="Kondisi tambahan (opsional)"
                 android:textColor="@color/accent"
                 android:textSize="18sp"
                 android:textStyle="bold" />
@@ -516,7 +524,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
-                android:text="Reply hanya di jadwal tertentu" />
+                android:text="Balas hanya di jam/hari tertentu" />
 
             <com.google.android.material.textfield.TextInputLayout
                 style="@style/Widget.AutoResponder.TextInputLayout"
@@ -528,10 +536,19 @@
                     android:id="@+id/editScheduleDays"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:hint="Hari, mis: MON,TUE,WED (kosong = semua hari)"
+                    android:hint="Hari aktif (kosong = setiap hari)"
                     android:textColor="@color/text_primary" />
 
             </com.google.android.material.textfield.TextInputLayout>
+
+            <Button
+                android:id="@+id/buttonPickScheduleDays"
+                style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="Pilih hari (Senin–Minggu)"
+                android:textColor="@color/accent" />
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -585,7 +602,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
-                android:text="Reply hanya jika rule lain baru trigger dalam X detik" />
+                android:text="Balas hanya jika rule lain baru saja terpicu (dalam X detik)" />
 
             <com.google.android.material.textfield.TextInputLayout
                 style="@style/Widget.AutoResponder.TextInputLayout"
@@ -614,7 +631,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
-                android:text="Reply hanya dengan probabilitas tertentu" />
+                android:text="Balas hanya sebagian kali (acak, persen)" />
 
             <com.google.android.material.textfield.TextInputLayout
                 style="@style/Widget.AutoResponder.TextInputLayout"
@@ -643,31 +660,31 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
-                android:text="Reply hanya jika layar mati/terkunci" />
+                android:text="Balas hanya jika layar mati/terkunci" />
 
             <CheckBox
                 android:id="@+id/checkCharging"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Reply hanya jika device sedang charging" />
+                android:text="Balas hanya jika HP sedang di-charge" />
 
             <CheckBox
                 android:id="@+id/checkRingerSilent"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Reply hanya jika ringer silent" />
+                android:text="Balas hanya jika HP mode senyap" />
 
             <CheckBox
                 android:id="@+id/checkDnd"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Reply hanya jika Do Not Disturb aktif" />
+                android:text="Balas hanya jika Jangan Ganggu (DND) aktif" />
 
             <CheckBox
                 android:id="@+id/checkCarMode"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Reply hanya jika car mode aktif" />
+                android:text="Balas hanya jika mode mobil aktif" />
 
         </LinearLayout>
 
@@ -736,7 +753,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
-                android:text="Conversation flow"
+                android:text="Alur percakapan"
                 android:textColor="@color/accent"
                 android:textSize="18sp"
                 android:textStyle="bold" />
@@ -753,7 +770,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
-                android:text="Lanjut ke rule setelah ini" />
+                android:text="Arahkan balasan berikutnya ke rule lain" />
 
             <Spinner
                 android:id="@+id/spinnerNextRule"
@@ -804,22 +821,41 @@
 
         </LinearLayout>
 
-        <Button
-            android:id="@+id/buttonSave"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/save"
-            android:layout_marginTop="16dp" />
 
-        <Button
-            android:id="@+id/buttonDelete"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/delete"
-            android:visibility="gone"
-            android:layout_marginTop="8dp"
-            android:layout_marginBottom="16dp" />
 
     </LinearLayout>
 
 </ScrollView>
+
+    <!-- Sticky action bar: Save is always on screen, never buried at the bottom of a long form. -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/surface"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:padding="10dp"
+        android:elevation="8dp">
+
+        <Button
+            android:id="@+id/buttonDelete"
+            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+            android:textColor="@color/accent_warm"
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:layout_marginEnd="8dp"
+            android:layout_height="wrap_content"
+            android:text="@string/delete"
+            android:visibility="gone"
+             />
+
+        <Button
+            android:id="@+id/buttonSave"
+            android:layout_width="0dp"
+            android:layout_weight="2"
+            android:layout_height="wrap_content"
+            android:text="@string/save"
+             />
+    </LinearLayout>
+
+</LinearLayout>

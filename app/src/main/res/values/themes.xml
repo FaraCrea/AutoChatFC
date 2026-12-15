@@ -19,6 +19,21 @@
         <item name="colorOnPrimary">@color/text_primary</item>
         <item name="materialButtonStyle">@style/Widget.AutoResponder.Button</item>
         <item name="alertDialogTheme">@style/ThemeOverlay.AutoResponder.Dialog</item>
+        <!-- Dark window from the very first frame (no white flash while a screen inflates), and
+             system bars that blend into the app instead of showing the device default. -->
+        <item name="android:windowBackground">@color/background</item>
+        <item name="android:colorBackground">@color/background</item>
+        <item name="colorSurface">@color/surface</item>
+        <item name="colorOnSurface">@color/text_primary</item>
+        <item name="android:statusBarColor">@color/primary_dark</item>
+        <item name="android:navigationBarColor">@color/background</item>
+        <item name="actionBarStyle">@style/Widget.AutoResponder.ActionBar</item>
+        <item name="android:textColorHint">@color/field_hint</item>
+    </style>
+
+    <style name="Widget.AutoResponder.ActionBar" parent="Widget.AppCompat.ActionBar.Solid">
+        <item name="background">@color/primary_dark</item>
+        <item name="elevation">0dp</item>
     </style>
 
     <!-- Forces AlertDialogs (Kelola Versi, konfirmasi hapus, pilih durasi jeda, dll) to use our

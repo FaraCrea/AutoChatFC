@@ -67,6 +67,12 @@ class RuleListActivity : LockProtectedActivity() {
         attachSwipeToDelete()
 
         binding.fabAddRule.setOnClickListener { openEdit(null) }
+        // The label collapses while scrolling down so the button never covers the last rule.
+        binding.recyclerRules.addOnScrollListener(object : RecyclerView.OnScrollListener() {
+            override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
+                if (dy > 4) binding.fabAddRule.shrink() else if (dy < -4) binding.fabAddRule.extend()
+            }
+        })
 
         binding.radioPlatformFilter.setOnCheckedChangeListener { _, _ -> applyFilter() }
 
@@ -115,6 +121,21 @@ class RuleListActivity : LockProtectedActivity() {
             }
         }
         adapter.submitList(filtered)
+        updateEmptyState(filtered.isEmpty())
+    }
+
+    /** A blank list tells a first-time user nothing; say what is going on and what to do next. */
+    private fun updateEmptyState(empty: Boolean) {
+        binding.emptyState.visibility = if (empty) android.view.View.VISIBLE else android.view.View.GONE
+        binding.recyclerRules.visibility = if (empty) android.view.View.INVISIBLE else android.view.View.VISIBLE
+        if (!empty) return
+        if (allRules.isEmpty()) {
+            binding.textEmptyTitle.text = "Belum ada rule"
+            binding.textEmptyHint.text = "Rule = \"kalau ada pesan X, balas Y\".\nKetuk tombol Tambah Rule di bawah untuk membuat yang pertama."
+        } else {
+            binding.textEmptyTitle.text = "Tidak ada rule yang cocok"
+            binding.textEmptyHint.text = "Coba ganti filter platform atau kata pencarian."
+        }
     }
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
