@@ -79,7 +79,7 @@ class AiReplier(private val settings: SettingsPrefs) {
                 if (text.isBlank()) {
                     Outcome.Failed("Jawaban AI kosong")
                 } else {
-                    val reply = Outcome.Reply(text, r.keyLabel, text.contains(sanitize(config.fallbackText).take(30)), note)
+                    val reply = Outcome.Reply(text, r.keyLabel, sanitize(config.fallbackText).take(30).let { fb -> fb.isNotBlank() && text.contains(fb) }, note)
                     storeReply(cacheKey, reply)
                     reply
                 }

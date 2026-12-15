@@ -34,6 +34,7 @@ import com.autoresponder.fb.match.ruleAppliesToContact
 import com.autoresponder.fb.match.ruleAppliesToScope
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -41,6 +42,7 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
 private const val AI_MIN_GAP_MILLIS = 8_000L
+private const val OWN_REPLY_TTL_MILLIS = 3 * 60_000L
 private const val MAX_QUEUED_PER_CONTACT = 3
 private const val TAG = "MessengerListener"
 private const val PRIORITY_CHANNEL_ID = "autoresponder_priority"
@@ -51,7 +53,9 @@ class MessengerNotificationListenerService : NotificationListenerService() {
     private lateinit var settings: SettingsPrefs
     private lateinit var conditionChecker: DeviceConditionChecker
     private lateinit var statsRepository: StatsRepository
-    private val scope = CoroutineScope(Dispatchers.IO)
+    // SupervisorJob: one failed child (even an Error that slips past a catch) can no longer cancel
+    // the shared scope and silently stop every later auto-reply until the OS recreates the service.
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     // Avoid re-processing the exact same (notification key, message text) pair repeatedly —
     // NOT just the notification key, since apps like WhatsApp reuse one stable key per
@@ -96,7 +100,14 @@ class MessengerNotificationListenerService : NotificationListenerService() {
     override fun onListenerDisconnected() {
         super.onListenerDisconnected()
         Log.w(TAG, "Notification listener access revoked (OEM task-killer or user action)")
-        showAccessRevokedNotification(applicationContext)
+        // The system also unbinds listeners under memory pressure or a system-server restart while
+        // access is still granted. Ask to be bound again then, instead of staying dead until reboot;
+        // warn only when access really is gone.
+        if (isNotificationAccessGranted(applicationContext)) {
+            runCatching { requestRebind(android.content.ComponentName(applicationContext, javaClass)) }
+        } else {
+            showAccessRevokedNotification(applicationContext)
+        }
     }
 
     override fun onNotificationPosted(sbn: StatusBarNotification) {
@@ -114,13 +125,24 @@ class MessengerNotificationListenerService : NotificationListenerService() {
         if (!settings.masterEnabled) return
         if (settings.isSnoozed()) return
 
+        // Group summaries ("5 pesan dari 2 chat") and ongoing notifications are never a customer
+        // message and carry no reply button; they only filled Aktivitas with "tidak ada tombol balas".
+        if (sbn.isOngoing || (sbn.notification.flags and Notification.FLAG_GROUP_SUMMARY) != 0) return
+
         val extras = sbn.notification.extras
         val messageText = extractMessageText(extras) ?: return
         // postTime changes on every genuine post/update, even when the message text happens to
         // repeat (e.g. testing with the same trigger word twice in a row) — text alone isn't
         // enough to tell "the same message re-delivered" apart from "a new, identical message".
-        if (!addHandledKey("${sbn.key}::$messageText::${sbn.postTime}")) return
+        // Prefer the message's own timestamp (MessagingStyle "time"): it stays the same when the app
+        // re-posts the conversation after our inline reply, so the same customer message is not
+        // answered twice. postTime is the fallback for apps that don't use MessagingStyle.
+        val messageTime = lastMessagingStyleTime(extras) ?: sbn.postTime
+        if (!addHandledKey("${sbn.key}::$messageText::$messageTime")) return
         val senderName = extractSenderName(extras, platform) ?: "unknown"
+        // Our own reply shown back in the re-posted notification must never be treated as a new
+        // incoming message (it could match a wildcard/AI rule and start a self-reply loop).
+        if (isEchoOfOwnReply(contactStateKey(platform, senderName), messageText)) return
         // Best-effort only: Messenger doesn't reliably expose a Marketplace flag
         // via the notification, so we approximate "not a 1:1 chat" using the
         // standard group-conversation extra. This may misclassify some chats.
@@ -148,7 +170,7 @@ class MessengerNotificationListenerService : NotificationListenerService() {
         val queued = contactQueued.getOrPut(stateKey) { java.util.concurrent.atomic.AtomicInteger(0) }
         if (queued.incrementAndGet() > MAX_QUEUED_PER_CONTACT) {
             queued.decrementAndGet()
-            Log.i(TAG, "Skipping notification for $senderName — queue for this contact is full")
+            if (BuildConfig.DEBUG) Log.i(TAG, "Skipping notification for $senderName — queue for this contact is full")
             // Logged like every other skip reason so it shows up in Aktivitas Terakhir instead
             // of looking like the message was simply never received.
             scope.launch {
@@ -185,6 +207,38 @@ class MessengerNotificationListenerService : NotificationListenerService() {
 
     private val lastAiReplyAt = java.util.concurrent.ConcurrentHashMap<String, Long>()
 
+    // Last few texts this app itself sent per contact (with time), to recognise our own reply when
+    // the chat app re-posts the conversation. Bounded: at most 3 per contact, 3-minute lifetime.
+    private val ownReplies = java.util.concurrent.ConcurrentHashMap<String, ArrayDeque<Pair<Long, String>>>()
+
+    private fun rememberOwnReply(stateKey: String, text: String) {
+        val now = System.currentTimeMillis()
+        val dq = ownReplies.getOrPut(stateKey) { ArrayDeque() }
+        synchronized(dq) {
+            dq.addLast(now to text.trim())
+            while (dq.size > 3) dq.removeFirst()
+        }
+        // Drop stale contacts so this map can't grow with every contact ever answered.
+        if (ownReplies.size > 200) {
+            ownReplies.entries.removeIf { e -> synchronized(e.value) { e.value.all { now - it.first > OWN_REPLY_TTL_MILLIS } } }
+        }
+    }
+
+    private fun isEchoOfOwnReply(stateKey: String, messageText: String): Boolean {
+        val dq = ownReplies[stateKey] ?: return false
+        val now = System.currentTimeMillis()
+        val text = messageText.trim()
+        if (text.isEmpty()) return false
+        return synchronized(dq) {
+            dq.any { (at, sent) -> now - at <= OWN_REPLY_TTL_MILLIS && sent.isNotEmpty() && (text == sent || text.endsWith(sent)) }
+        }
+    }
+
+    /** Timestamp of the newest MessagingStyle message, or null when the app doesn't provide one. */
+    private fun lastMessagingStyleTime(extras: Bundle): Long? =
+        (extras.getParcelableArray("android.messages") ?: emptyArray())
+            .filterIsInstance<Bundle>().lastOrNull()?.getLong("time", 0L)?.takeIf { it > 0L }
+
     private fun addHandledKey(key: String): Boolean {
         if (!handledMessageKeys.add(key)) return false
         if (handledMessageKeys.size > maxHandledKeys) {
@@ -214,12 +268,12 @@ class MessengerNotificationListenerService : NotificationListenerService() {
         val unignoreCmd = settings.automationUnignoreCommand.trim()
         if (ignoreCmd.isNotEmpty() && messageText.equals(ignoreCmd, ignoreCase = true)) {
             settings.addGlobalIgnoredContact(senderName)
-            Log.i(TAG, "Contact $senderName added to global ignore list via automation command")
+            if (BuildConfig.DEBUG) Log.i(TAG, "Contact $senderName added to global ignore list via automation command")
             return
         }
         if (unignoreCmd.isNotEmpty() && messageText.equals(unignoreCmd, ignoreCase = true)) {
             settings.removeGlobalIgnoredContact(senderName)
-            Log.i(TAG, "Contact $senderName removed from global ignore list via automation command")
+            if (BuildConfig.DEBUG) Log.i(TAG, "Contact $senderName removed from global ignore list via automation command")
             return
         }
 
@@ -294,8 +348,10 @@ class MessengerNotificationListenerService : NotificationListenerService() {
         // The shared decision pipeline: RuleEvaluator picks the matching rule (read-only), and
         // ReplyOrchestrator decides rule-vs-AI according to the user's chosen order. The AI chat
         // simulator on the AI page runs exactly these two pieces, so tests there mirror real behaviour.
+        val isMarketplace = platform == Platform.FACEBOOK && PlatformActivity.isMarketplaceTitle(conversationTitle)
         val eval = RuleEvaluator(repository, settings, conditionChecker).evaluate(
-            platform, senderName, isGroupConversation, messageText, isFirstMessage, stateKey, chainedRule
+            platform, senderName, isGroupConversation, messageText, isFirstMessage, stateKey, chainedRule,
+            isMarketplace
         )
 
         // Ticks down message-based pauses for THIS message only after the pause check above has
@@ -352,7 +408,7 @@ class MessengerNotificationListenerService : NotificationListenerService() {
 
         if (settings.screenOnWhenReplying) wakeScreenBriefly()
 
-        if (!sendReplies(replyAction, match, senderName, messageText)) {
+        if (!sendReplies(replyAction, match, senderName, messageText, platform)) {
             statsRepository.logEvent(
                 senderName, isGroupConversation, null, platform,
                 "GAGAL kirim balasan (notifikasi kedaluwarsa/dibatalkan), rule \"${match.triggerText.take(40)}\""
@@ -440,7 +496,12 @@ class MessengerNotificationListenerService : NotificationListenerService() {
         val aiKey = contactStateKey(platform, senderName)
         when (outcome) {
             is AiReplier.Outcome.NotApplicable -> return false
-            is AiReplier.Outcome.Gated -> return false
+            is AiReplier.Outcome.Gated -> {
+                // Logged so a message the gate held back still shows in Aktivitas Terakhir with its
+                // reason, instead of vanishing without a trace.
+                statsRepository.logEvent(senderName, isGroupConversation, null, platform, outcome.reason)
+                return false
+            }
             is AiReplier.Outcome.Skipped -> {
                 statsRepository.logEvent(senderName, isGroupConversation, null, platform, outcome.reason)
                 return true
@@ -468,6 +529,7 @@ class MessengerNotificationListenerService : NotificationListenerService() {
                     return true
                 }
                 lastAiReplyAt[aiKey] = System.currentTimeMillis()
+                rememberOwnReply(aiKey, applyTextTransforms(outcome.text, senderName, messageText))
                 val tag = when {
                     outcome.keyLabel == ReplyOrchestrator.DATA_LABEL -> "DATA"
                     outcome.keyLabel == AiReplier.TEMPLATE_LABEL -> "TEMPLATE"
@@ -585,16 +647,21 @@ class MessengerNotificationListenerService : NotificationListenerService() {
     }
 
     /** @return true only if every reply was actually handed to the app (not cancelled/expired). */
-    private fun sendReplies(action: Notification.Action, rule: Rule, senderName: String, messageText: String): Boolean {
-        val variants = rule.replyVariants.filter { it.isNotBlank() }.ifEmpty { listOf(rule.replyText) }
+    private fun sendReplies(action: Notification.Action, rule: Rule, senderName: String, messageText: String, platform: Platform): Boolean {
+        val variants = rule.replyVariants.filter { it.isNotBlank() }
+            .ifEmpty { listOf(rule.replyText).filter { it.isNotBlank() } }
+        // A rule saved with no reply text must not send an empty message; reported as a failed send.
+        if (variants.isEmpty()) return false
         val toSend = when (rule.sendMode) {
             ReplySendMode.FIRST -> listOf(variants.first())
             ReplySendMode.RANDOM -> listOf(variants.random())
             ReplySendMode.ALL -> variants
         }
         var allSent = true
+        val key = contactStateKey(platform, senderName)
         for (text in toSend) {
-            if (!sendReply(action, applyTextTransforms(text, senderName, messageText))) allSent = false
+            val finalText = applyTextTransforms(text, senderName, messageText)
+            if (!sendReply(action, finalText)) allSent = false else rememberOwnReply(key, finalText)
         }
         return allSent
     }
@@ -629,7 +696,7 @@ class MessengerNotificationListenerService : NotificationListenerService() {
 
         try {
             action.actionIntent.send(applicationContext, 0, intent)
-            Log.i(TAG, "Auto-reply sent: $replyText")
+            if (BuildConfig.DEBUG) Log.i(TAG, "Auto-reply sent: $replyText")
             TaskerEventBroadcaster.broadcastReply(applicationContext, replyText)
         } catch (e: PendingIntent.CanceledException) {
             Log.e(TAG, "Failed to send auto-reply", e)

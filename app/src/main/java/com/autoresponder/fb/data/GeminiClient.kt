@@ -19,6 +19,7 @@ class GeminiClient(private val settings: SettingsPrefs) {
     }
 
     companion object {
+        private const val TOTAL_BUDGET_MILLIS = 40_000L
         // Model ids that answered 404 this process lifetime -> go straight to the "-latest" alias.
         private val deadModels: MutableSet<String> = java.util.concurrent.ConcurrentHashMap.newKeySet()
 
@@ -101,7 +102,14 @@ class GeminiClient(private val settings: SettingsPrefs) {
         val ready = config.keys.filter { cooldownUntil(it) <= now }
         if (ready.isEmpty()) return Result.Failure("Semua API key sedang kena limit/istirahat")
         var lastError = "Gagal menghubungi Gemini"
+        // Overall budget across keys: while one message waits here the contact's queue is blocked,
+        // so later messages from that contact were being dropped on a slow network.
+        val deadline = now + TOTAL_BUDGET_MILLIS
         for (key in ready) {
+            if (System.currentTimeMillis() > deadline) {
+                lastError = "AI terlalu lama merespons, dicoba lagi pada pesan berikutnya"
+                break
+            }
             var model = effectiveModel(config.model)
             var attempt = callProgressive(key, model, systemPrompt, userMessage)
             // The chosen model id is gone (retired / unavailable to this key): fall back to Google's

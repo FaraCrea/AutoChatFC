@@ -17,8 +17,10 @@ object InfoSource {
     private const val MAX_SECTION_CHARS = 1500
 
     private val cache = java.util.concurrent.ConcurrentHashMap<String, Pair<Long, Map<String, String>>>()
+    private val failedAt = java.util.concurrent.ConcurrentHashMap<String, Long>()
+    private const val FAIL_CACHE_MILLIS = 30_000L
 
-    fun clearCache() = cache.clear()
+    fun clearCache() { cache.clear(); failedAt.clear() }
 
     /** Blocking. Null when no info file is configured/reachable or no section matches. */
     fun sectionsFor(config: AiConfig, codes: List<String>): String? {
@@ -72,9 +74,12 @@ object InfoSource {
     private fun load(url: String, passphrase: String): Map<String, String>? {
         val now = System.currentTimeMillis()
         cache[url]?.let { (at, map) -> if (now - at < CACHE_MILLIS) return map }
+                // Failed downloads are remembered briefly too: with no network every incoming message used to
+        // re-download each file (several times per message, 15 s timeouts each), draining battery.
+        failedAt[url]?.let { if (now - it < FAIL_CACHE_MILLIS) return null }
         return runCatching {
             val plain = RemoteText.fetch(url, passphrase) ?: return@runCatching null
-            parseSections(plain).also { cache[url] = now to it }
-        }.getOrNull()
+            parseSections(plain).also { cache[url] = now to it; failedAt.remove(url) }
+        }.getOrNull().also { if (it == null) failedAt[url] = now }
     }
 }

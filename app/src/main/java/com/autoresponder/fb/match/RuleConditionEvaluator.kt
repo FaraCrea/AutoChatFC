@@ -19,11 +19,14 @@ fun ruleAppliesToContact(rule: Rule, senderName: String): Boolean {
     return true
 }
 
-/** Whether [rule]'s [Rule.recipientScope] allows firing for a group/individual conversation. */
-fun ruleAppliesToScope(rule: Rule, isGroupConversation: Boolean): Boolean = when (rule.recipientScope) {
+/** Whether [rule]'s [Rule.recipientScope] allows firing for a group/individual conversation.
+ * [isMarketplace]: a Facebook Marketplace buyer thread. The listener reports those as NOT a group
+ * (so AI/data answer them), which meant a rule scoped "Grup/Marketplace" never fired on the very
+ * Marketplace chats its label promises. Individual scope is unchanged. */
+fun ruleAppliesToScope(rule: Rule, isGroupConversation: Boolean, isMarketplace: Boolean = false): Boolean = when (rule.recipientScope) {
     RecipientScope.BOTH -> true
     RecipientScope.INDIVIDUAL -> !isGroupConversation
-    RecipientScope.MARKETPLACE -> isGroupConversation
+    RecipientScope.MARKETPLACE -> isGroupConversation || isMarketplace
 }
 
 /**
