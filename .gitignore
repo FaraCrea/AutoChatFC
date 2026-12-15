@@ -1,0 +1,27 @@
+*.iml
+.gradle/
+/local.properties
+.idea/
+.DS_Store
+/build
+/captures
+.externalNativeBuild
+.cxx
+app/build/
+
+# secrets
+tools/.github_token
+*.jks
+*.keystore
+# build/release artefacts and local data
+*.apk
+tools/release/
+tools/probe_out.txt
+tools/info-produk.txt
+scratch_*
+.claude/
+
+# catatan internal (memuat nama pelanggan) & tes coba-coba lokal
+docs/REVISI-TERTUNDA.md
+docs/mockup-aktivitas-terakhir.html
+app/src/test/java/com/autoresponder/fb/data/TmpProbeTest.kt

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">AutoChat FC</string>
+    <string name="notification_access_needed">Izin akses notifikasi diperlukan agar aplikasi bisa membaca pesan Messenger dan membalas otomatis.</string>
+    <string name="notification_access_granted">Izin akses notifikasi sudah aktif. Auto-reply siap bekerja di background.</string>
+    <string name="grant_access">Berikan Izin</string>
+    <string name="manage_rules">Kelola Rule</string>
+    <string name="add_rule">Tambah Rule</string>
+    <string name="trigger_text">Teks Pemicu</string>
+    <string name="reply_text">Teks Balasan</string>
+    <string name="match_type">Tipe Pencocokan</string>
+    <string name="save">Simpan</string>
+    <string name="delete">Hapus</string>
+    <string name="enabled">Aktif</string>
+</resources>

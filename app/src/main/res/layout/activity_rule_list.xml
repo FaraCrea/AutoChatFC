@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/background">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical">
+
+        <HorizontalScrollView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingTop="10dp"
+            android:paddingBottom="10dp"
+            android:scrollbars="none">
+
+            <RadioGroup
+                android:id="@+id/radioPlatformFilter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:paddingStart="12dp"
+                android:paddingEnd="12dp">
+
+                <RadioButton
+                    android:id="@+id/filterAll"
+                    style="@style/Widget.AutoResponder.RangeChip"
+                    android:checked="true"
+                    android:text="Semua" />
+
+                <RadioButton
+                    android:id="@+id/filterFacebook"
+                    style="@style/Widget.AutoResponder.RangeChip"
+                    android:drawableStart="@drawable/badge_circle_facebook"
+                    android:drawablePadding="6dp"
+                    android:text="FB" />
+
+                <RadioButton
+                    android:id="@+id/filterWhatsapp"
+                    style="@style/Widget.AutoResponder.RangeChip"
+                    android:drawableStart="@drawable/badge_circle_whatsapp"
+                    android:drawablePadding="6dp"
+                    android:text="WA" />
+
+                <RadioButton
+                    android:id="@+id/filterTelegram"
+                    style="@style/Widget.AutoResponder.RangeChip"
+                    android:drawableStart="@drawable/badge_circle_telegram"
+                    android:drawablePadding="6dp"
+                    android:text="TG" />
+
+                <RadioButton
+                    android:id="@+id/filterInstagram"
+                    style="@style/Widget.AutoResponder.RangeChip"
+                    android:drawableStart="@drawable/badge_circle_instagram"
+                    android:drawablePadding="6dp"
+                    android:text="IG" />
+
+            </RadioGroup>
+
+        </HorizontalScrollView>
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/recyclerRules"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1" />
+
+    </LinearLayout>
+
+    <com.google.android.material.floatingactionbutton.FloatingActionButton
+        android:id="@+id/fabAddRule"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|end"
+        android:layout_margin="16dp"
+        android:contentDescription="@string/add_rule"
+        app:srcCompat="@android:drawable/ic_input_add" />
+
+</androidx.coordinatorlayout.widget.CoordinatorLayout>

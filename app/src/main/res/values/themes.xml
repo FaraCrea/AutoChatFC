@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The app is permanently dark-themed by design (every card/background is a hardcoded
+         dark color). DayNight normally resolves default text/control colors (CheckBox,
+         RadioButton, AlertDialogs, the ActionBar's overflow popup menu, unstyled TextViews)
+         from the device's OWN light/dark setting — on a phone in system light mode this
+         repeatedly produced illegible combinations (black checkbox text on our dark cards,
+         white popups, dialog titles in a color meant for a dark background). Patching each of
+         those attributes one at a time here caused more of the same whack-a-mole regressions,
+         so instead AutochatApplication.onCreate() calls
+         AppCompatDelegate.setDefaultNightMode(MODE_NIGHT_YES) to force the WHOLE app into
+         night mode at the framework level — every DayNight-aware system surface now resolves
+         its own already-well-contrasted dark variant consistently, without any attribute
+         overrides needed here for that purpose. -->
+    <style name="Theme.AutoResponderFB" parent="Theme.MaterialComponents.DayNight.DarkActionBar">
+        <item name="colorPrimary">@color/primary</item>
+        <item name="colorPrimaryDark">@color/primary_dark</item>
+        <item name="colorAccent">@color/accent</item>
+        <item name="colorOnPrimary">@color/text_primary</item>
+        <item name="materialButtonStyle">@style/Widget.AutoResponder.Button</item>
+        <item name="alertDialogTheme">@style/ThemeOverlay.AutoResponder.Dialog</item>
+    </style>
+
+    <!-- Forces AlertDialogs (Kelola Versi, konfirmasi hapus, pilih durasi jeda, dll) to use our
+         OWN brand surface/accent colors rather than Material's generic dark-night gray, now that
+         night mode is forced app-wide (see note above). -->
+    <style name="ThemeOverlay.AutoResponder.Dialog" parent="ThemeOverlay.MaterialComponents.Dialog.Alert">
+        <item name="colorSurface">@color/surface</item>
+        <item name="colorOnSurface">@color/text_primary</item>
+        <item name="colorAccent">@color/accent</item>
+        <item name="android:textColorPrimary">@color/text_primary</item>
+        <item name="android:textColorSecondary">@color/field_label</item>
+        <item name="buttonBarPositiveButtonStyle">@style/Widget.AutoResponder.DialogButton</item>
+        <item name="buttonBarNegativeButtonStyle">@style/Widget.AutoResponder.DialogButton</item>
+        <item name="buttonBarNeutralButtonStyle">@style/Widget.AutoResponder.DialogButton</item>
+    </style>
+
+    <style name="Widget.AutoResponder.DialogButton" parent="Widget.MaterialComponents.Button.TextButton.Dialog">
+        <item name="android:textColor">@color/accent</item>
+    </style>
+
+    <style name="Widget.AutoResponder.Button" parent="Widget.MaterialComponents.Button">
+        <item name="backgroundTint">@color/button_background</item>
+        <item name="android:textColor">@color/button_text_state</item>
+    </style>
+
+    <style name="Widget.AutoResponder.TextInputLayout" parent="Widget.MaterialComponents.TextInputLayout.OutlinedBox">
+        <item name="boxStrokeColor">@color/accent</item>
+        <item name="boxStrokeWidth">1dp</item>
+        <item name="boxStrokeWidthFocused">2dp</item>
+        <item name="boxBackgroundColor">@color/field_input_background</item>
+        <item name="hintTextColor">@color/accent</item>
+        <item name="android:textColorHint">@color/field_hint</item>
+        <item name="boxCornerRadiusTopStart">8dp</item>
+        <item name="boxCornerRadiusTopEnd">8dp</item>
+        <item name="boxCornerRadiusBottomStart">8dp</item>
+        <item name="boxCornerRadiusBottomEnd">8dp</item>
+    </style>
+
+    <style name="Widget.AutoResponder.Dropdown" parent="Widget.MaterialComponents.TextInputLayout.OutlinedBox.ExposedDropdownMenu">
+        <item name="boxStrokeColor">@color/accent</item>
+        <item name="boxStrokeWidth">1dp</item>
+        <item name="boxStrokeWidthFocused">2dp</item>
+        <item name="boxBackgroundColor">@color/field_input_background</item>
+        <item name="hintTextColor">@color/accent</item>
+        <item name="android:textColorHint">@color/field_hint</item>
+        <item name="endIconTint">@color/accent</item>
+        <item name="boxCornerRadiusTopStart">8dp</item>
+        <item name="boxCornerRadiusTopEnd">8dp</item>
+        <item name="boxCornerRadiusBottomStart">8dp</item>
+        <item name="boxCornerRadiusBottomEnd">8dp</item>
+    </style>
+
+    <style name="Widget.AutoResponder.RangeChip" parent="android:Widget">
+        <item name="android:button">@null</item>
+        <item name="android:background">@drawable/chip_background</item>
+        <item name="android:textColor">@color/chip_text_color</item>
+        <item name="android:paddingStart">16dp</item>
+        <item name="android:paddingEnd">16dp</item>
+        <item name="android:paddingTop">8dp</item>
+        <item name="android:paddingBottom">8dp</item>
+        <item name="android:layout_marginEnd">8dp</item>
+        <item name="android:textSize">13sp</item>
+    </style>
+
+    <style name="Widget.AutoResponder.SectionHeader" parent="">
+        <item name="android:textColor">@color/accent</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+    </style>
+
+    <style name="Widget.AutoResponder.CardTitle" parent="">
+        <item name="android:textColor">@color/text_primary</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">12dp</item>
+    </style>
+
+    <style name="Widget.AutoResponder.CardBody" parent="">
+        <item name="android:textColor">@color/text_primary</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:background">@drawable/bubble_info</item>
+        <item name="android:padding">12dp</item>
+        <item name="android:layout_marginTop">4dp</item>
+    </style>
+</resources>

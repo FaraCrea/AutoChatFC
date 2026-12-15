@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Legacy backup rules (Android 6.0–11, API 23–30). Excludes the settings SharedPreferences
+     file because it can hold a live GitHub Personal Access Token (Backup Online feature) —
+     that must never leave the device via Android's own backup/restore, on top of whatever the
+     user does through the app's own explicit Export/Import and GitHub Backup features. -->
+<full-backup-content>
+    <exclude domain="sharedpref" path="autoresponder_settings.xml" />
+</full-backup-content>

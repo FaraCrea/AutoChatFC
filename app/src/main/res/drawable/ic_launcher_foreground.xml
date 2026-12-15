@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Chat bubble -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M36,30 L72,30 Q82,30 82,40 L82,64 Q82,74 72,74 L46,74 L34,86 L36,74 Q26,74 26,64 L26,40 Q26,30 36,30 Z"/>
+    <!-- Typing dots -->
+    <path
+        android:fillColor="#000000"
+        android:pathData="M42,52 m-5,0 a5,5 0 1,0 10,0 a5,5 0 1,0 -10,0 M54,52 m-5,0 a5,5 0 1,0 10,0 a5,5 0 1,0 -10,0 M66,52 m-5,0 a5,5 0 1,0 10,0 a5,5 0 1,0 -10,0"/>
+</vector>

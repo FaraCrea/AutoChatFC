@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Brand: teal/turquoise + warm coral accent. Deliberately distinct from every supported
+         platform's own color (WhatsApp green, Messenger/Telegram blue, Instagram's purple-orange
+         gradient) so the app doesn't read as a clone of any of them. -->
+    <color name="primary">#0F766E</color>
+    <color name="primary_dark">#0B4F49</color>
+    <color name="accent">#2DD4BF</color>
+    <color name="accent_warm">#FF7A59</color>
+    <color name="background">#10171A</color>
+    <color name="surface">#1A2427</color>
+    <color name="surface_alt">#223035</color>
+    <color name="text_primary">#F2F5F4</color>
+    <color name="field_hint">#7FA8A3</color>
+    <color name="field_label">#6FD8C7</color>
+    <color name="button_text">#04211D</color>
+    <color name="field_input_background">#16211F</color>
+    <color name="divider">#2A3B3D</color>
+</resources>

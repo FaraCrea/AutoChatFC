@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 12+ (API 31+) backup rules. Same rationale as backup_rules.xml (legacy) — the
+     settings SharedPreferences file can hold a live GitHub Personal Access Token and must be
+     excluded from both cloud backup and device-to-device transfer. -->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="sharedpref" path="autoresponder_settings.xml" />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="sharedpref" path="autoresponder_settings.xml" />
+    </device-transfer>
+</data-extraction-rules>

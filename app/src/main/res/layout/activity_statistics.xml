@@ -1,0 +1,301 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/scrollStats"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/background">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="12dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_margin="4dp"
+                android:orientation="vertical"
+                android:background="@drawable/bubble_info"
+                android:padding="12dp">
+                <TextView android:id="@+id/valTotalReplies" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/accent" android:textSize="22sp" android:textStyle="bold" android:text="0" />
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/text_primary" android:textSize="12sp" android:text="Total Replies" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_margin="4dp"
+                android:orientation="vertical"
+                android:background="@drawable/bubble_info"
+                android:padding="12dp">
+                <TextView android:id="@+id/valMessagesReceived" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/accent" android:textSize="22sp" android:textStyle="bold" android:text="0" />
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/text_primary" android:textSize="12sp" android:text="Messages Received" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_margin="4dp"
+                android:orientation="vertical"
+                android:background="@drawable/bubble_info"
+                android:padding="12dp">
+                <TextView android:id="@+id/valResponseRate" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/accent" android:textSize="22sp" android:textStyle="bold" android:text="0%" />
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/text_primary" android:textSize="12sp" android:text="Response Rate" />
+            </LinearLayout>
+
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_margin="4dp"
+                android:orientation="vertical"
+                android:background="@drawable/bubble_info"
+                android:padding="12dp">
+                <TextView android:id="@+id/valRepliesToday" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/accent" android:textSize="22sp" android:textStyle="bold" android:text="0" />
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/text_primary" android:textSize="12sp" android:text="Replies Today" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_margin="4dp"
+                android:orientation="vertical"
+                android:background="@drawable/bubble_info"
+                android:padding="12dp">
+                <TextView android:id="@+id/valBestDay" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/accent" android:textSize="22sp" android:textStyle="bold" android:text="-" />
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/text_primary" android:textSize="12sp" android:text="Best Day" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_margin="4dp"
+                android:orientation="vertical"
+                android:background="@drawable/bubble_info"
+                android:padding="12dp">
+                <TextView android:id="@+id/valTimeSaved" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/accent" android:textSize="22sp" android:textStyle="bold" android:text="0s" />
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/text_primary" android:textSize="12sp" android:text="Time Saved" />
+            </LinearLayout>
+
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_margin="4dp"
+                android:orientation="vertical"
+                android:background="@drawable/bubble_info"
+                android:padding="12dp">
+                <TextView android:id="@+id/valUniqueContacts" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/accent" android:textSize="22sp" android:textStyle="bold" android:text="0" />
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/text_primary" android:textSize="12sp" android:text="Unique Contacts" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_margin="4dp"
+                android:orientation="vertical"
+                android:background="@drawable/bubble_info"
+                android:padding="12dp">
+                <TextView android:id="@+id/valActiveRules" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/accent" android:textSize="22sp" android:textStyle="bold" android:text="0" />
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/text_primary" android:textSize="12sp" android:text="Active Rules" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_margin="4dp"
+                android:orientation="vertical"
+                android:background="@drawable/bubble_info"
+                android:padding="12dp">
+                <TextView android:id="@+id/valDayStreak" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/accent" android:textSize="22sp" android:textStyle="bold" android:text="0" />
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/text_primary" android:textSize="12sp" android:text="Day Streak" />
+            </LinearLayout>
+
+        </LinearLayout>
+
+        <HorizontalScrollView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:scrollbars="none">
+
+            <RadioGroup
+                android:id="@+id/radioRange"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <RadioButton
+                    android:id="@+id/rangeButton7"
+                    style="@style/Widget.AutoResponder.RangeChip"
+                    android:checked="true"
+                    android:text="7 Hari" />
+
+                <RadioButton
+                    android:id="@+id/rangeButton30"
+                    style="@style/Widget.AutoResponder.RangeChip"
+                    android:text="30 Hari" />
+
+                <RadioButton
+                    android:id="@+id/rangeButton90"
+                    style="@style/Widget.AutoResponder.RangeChip"
+                    android:text="90 Hari" />
+
+                <RadioButton
+                    android:id="@+id/rangeButtonAll"
+                    style="@style/Widget.AutoResponder.RangeChip"
+                    android:text="Semua" />
+
+            </RadioGroup>
+
+        </HorizontalScrollView>
+
+        <!-- Card: Activity -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:background="@drawable/card_dashboard"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <TextView
+                style="@style/Widget.AutoResponder.SectionHeader"
+                android:text="Activity" />
+
+            <TextView style="@style/Widget.AutoResponder.CardTitle" android:text="Replies per Day" />
+            <TextView
+                android:id="@+id/textRepliesPerDay"
+                style="@style/Widget.AutoResponder.CardBody"
+                android:text="Belum ada data" />
+
+            <TextView style="@style/Widget.AutoResponder.CardTitle" android:text="By Day of Week" />
+            <TextView
+                android:id="@+id/textByDayOfWeek"
+                style="@style/Widget.AutoResponder.CardBody"
+                android:text="Belum ada data" />
+
+            <TextView style="@style/Widget.AutoResponder.CardTitle" android:text="By Hour of Day" />
+            <TextView
+                android:id="@+id/textByHour"
+                style="@style/Widget.AutoResponder.CardBody"
+                android:text="Belum ada data" />
+
+        </LinearLayout>
+
+        <!-- Card: Distribution -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:background="@drawable/card_dashboard"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <TextView
+                style="@style/Widget.AutoResponder.SectionHeader"
+                android:text="Distribution" />
+
+            <TextView style="@style/Widget.AutoResponder.CardTitle" android:text="Individual vs Grup/Marketplace" />
+            <TextView
+                android:id="@+id/textDistribution"
+                style="@style/Widget.AutoResponder.CardBody"
+                android:text="Belum ada data" />
+
+            <TextView
+                style="@style/Widget.AutoResponder.CardTitle"
+                android:layout_marginTop="12dp"
+                android:text="Per Platform" />
+            <TextView
+                android:id="@+id/textByPlatform"
+                style="@style/Widget.AutoResponder.CardBody"
+                android:text="Belum ada data" />
+
+        </LinearLayout>
+
+        <!-- Card: Top Performers -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:background="@drawable/card_dashboard"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <TextView
+                style="@style/Widget.AutoResponder.SectionHeader"
+                android:text="Top Performers" />
+
+            <TextView style="@style/Widget.AutoResponder.CardTitle" android:text="Top Contacts" />
+            <TextView
+                android:id="@+id/textTopContacts"
+                style="@style/Widget.AutoResponder.CardBody"
+                android:text="Belum ada data" />
+
+            <TextView style="@style/Widget.AutoResponder.CardTitle" android:text="Top Rules" />
+            <TextView
+                android:id="@+id/textTopRules"
+                style="@style/Widget.AutoResponder.CardBody"
+                android:text="Belum ada data" />
+
+        </LinearLayout>
+
+        <!-- Card: Message Insights -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:background="@drawable/card_dashboard"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <TextView
+                style="@style/Widget.AutoResponder.SectionHeader"
+                android:text="Message Insights" />
+
+            <TextView style="@style/Widget.AutoResponder.CardTitle" android:text="Most Common Triggers" />
+            <TextView
+                android:id="@+id/textCommonTriggers"
+                style="@style/Widget.AutoResponder.CardBody"
+                android:text="Belum ada data" />
+
+        </LinearLayout>
+
+        <Button
+            android:id="@+id/buttonResetStats"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:layout_marginBottom="16dp"
+            android:text="Reset Statistik" />
+
+    </LinearLayout>
+
+</ScrollView>
