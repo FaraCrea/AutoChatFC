@@ -15,6 +15,8 @@ import com.autoresponder.fb.service.isNotificationAccessGranted
 import java.text.SimpleDateFormat
 import java.util.Locale
 
+private const val TICK_MILLIS = 30_000L
+
 class MainActivity : LockProtectedActivity() {
 
     private lateinit var binding: ActivityMainBinding
@@ -47,6 +49,7 @@ class MainActivity : LockProtectedActivity() {
         binding.switchMasterEnabled.isChecked = settings.masterEnabled
         binding.switchMasterEnabled.setOnCheckedChangeListener { _, isChecked ->
             settings.masterEnabled = isChecked
+            updateHeader()
         }
 
         binding.buttonGrantAccess.setOnClickListener {
@@ -110,7 +113,7 @@ class MainActivity : LockProtectedActivity() {
         val options = arrayOf("15 menit", "30 menit", "1 jam", "3 jam")
         val minutes = intArrayOf(15, 30, 60, 180)
         snoozeDialog = AlertDialog.Builder(this)
-            .setTitle("Jeda auto-reply berapa lama?")
+            .setTitle("Jeda balas otomatis berapa lama?")
             .setItems(options) { _, which ->
                 settings.snoozedUntil = System.currentTimeMillis() + minutes[which] * 60_000L
                 updateSnoozeStatus()
@@ -126,8 +129,9 @@ class MainActivity : LockProtectedActivity() {
             binding.buttonSnooze.text = "Batalkan Jeda"
         } else {
             binding.cardSnoozeStatus.visibility = android.view.View.GONE
-            binding.buttonSnooze.text = "Pause Auto Reply"
+            binding.buttonSnooze.text = "Jeda Sementara"
         }
+        updateHeader()
     }
 
     private fun formatTime(millis: Long): String =
@@ -160,19 +164,61 @@ class MainActivity : LockProtectedActivity() {
         binding.switchMasterEnabled.isChecked = settings.masterEnabled
         binding.switchMasterEnabled.setOnCheckedChangeListener { _, isChecked ->
             settings.masterEnabled = isChecked
+            updateHeader()
         }
         updateStatus()
         updateSnoozeStatus()
+        // Keeps the snooze banner/hero honest while this screen stays open: a snooze that ends
+        // while the user is looking at the dashboard used to stay visible until they left and came back.
+        ticker.removeCallbacks(tick)
+        ticker.postDelayed(tick, TICK_MILLIS)
+    }
+
+    override fun onPause() {
+        super.onPause()
+        // Nothing ticks while the dashboard is not visible (no battery cost in the background).
+        ticker.removeCallbacks(tick)
+    }
+
+    private val ticker = android.os.Handler(android.os.Looper.getMainLooper())
+    private val tick = object : Runnable {
+        override fun run() {
+            if (!::binding.isInitialized) return
+            updateSnoozeStatus()
+            ticker.postDelayed(this, TICK_MILLIS)
+        }
+    }
+
+    /** One-line status in the hero + the master card subtitle, so a beginner sees at a glance
+     * whether the app is actually answering right now and, if not, why. */
+    private fun updateHeader() {
+        val hasAccess = isNotificationAccessGranted(this)
+        val (hero, sub) = when {
+            !hasAccess -> "Perlu izin notifikasi" to "Belum bisa membaca chat. Berikan izin di atas."
+            !settings.masterEnabled -> "Balas otomatis mati" to "Mati: chat masuk tidak dibalas"
+            settings.isSnoozed() -> "Dijeda sampai ${formatTime(settings.snoozedUntil)}" to
+                "Dijeda sementara, aktif lagi pukul ${formatTime(settings.snoozedUntil)}"
+            else -> "Aktif dan siap membalas" to "Aktif: chat masuk dibalas otomatis"
+        }
+        binding.textHeroStatus.text = "\u25CF  $hero"
+        binding.textMasterSubtitle.text = sub
+        val ok = hasAccess && settings.masterEnabled && !settings.isSnoozed()
+        val color = ContextCompat.getColor(
+            this, if (ok) com.autoresponder.fb.R.color.success else com.autoresponder.fb.R.color.accent_warm
+        )
+        binding.textHeroStatus.setTextColor(color)
     }
 
     override fun onDestroy() {
         super.onDestroy()
         snoozeDialog?.dismiss()
+        ticker.removeCallbacks(tick)
     }
 
     private fun updateStatus() {
         val enabled = isNotificationAccessGranted(this)
         binding.cardNotifAccess.visibility = if (enabled) android.view.View.GONE else android.view.View.VISIBLE
         binding.textStatus.text = getString(com.autoresponder.fb.R.string.notification_access_needed)
+        updateHeader()
     }
 }
