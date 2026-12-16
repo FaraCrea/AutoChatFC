@@ -36,7 +36,8 @@ class RuleEvaluator(
         messageText: String,
         isFirstMessage: Boolean,
         stateKey: String,
-        chainedRule: Rule?
+        chainedRule: Rule?,
+        isMarketplace: Boolean = false
     ): RuleEvaluation {
         // A chain-continuation rule fires because a prior rule armed it, not because the contact typed a
         // matching phrase — so there is no "matched trigger" to report.
@@ -45,7 +46,7 @@ class RuleEvaluator(
         val applicable = repository.getEnabledRules().filter { rule ->
             rule.appliesToPlatform(platform) &&
                 ruleAppliesToContact(rule, senderName) &&
-                ruleAppliesToScope(rule, isGroup)
+                ruleAppliesToScope(rule, isGroup, isMarketplace)
         }
         val candidates = applicable.filter { rule ->
             !repository.isRulePausedForContact(rule, stateKey) &&

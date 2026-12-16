@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">AutoChat FC</string>
-    <string name="notification_access_needed">Izin akses notifikasi diperlukan agar aplikasi bisa membaca pesan Messenger dan membalas otomatis.</string>
+    <string name="notification_access_needed">Izinkan AutoChat FC membaca notifikasi chat supaya pesan dari Messenger, WhatsApp, Telegram dan Instagram bisa dibalas otomatis. Ketuk tombol di bawah, lalu aktifkan AutoChat FC di daftar.</string>
     <string name="notification_access_granted">Izin akses notifikasi sudah aktif. Auto-reply siap bekerja di background.</string>
     <string name="grant_access">Berikan Izin</string>
     <string name="manage_rules">Kelola Rule</string>

@@ -359,7 +359,7 @@ class AiSettingsActivity : CardPageActivity() {
                         "• Catat di tempat aman. Kalau lupa, backup tidak bisa dipulihkan.\n" +
                         "• Saat restore di HP lain, isi passphrase yang SAMA."
                 ))
-                editBackupPass = field("Passphrase backup AI (min. 6 karakter)", settings.aiBackupPassphrase, false)
+                editBackupPass = field("Passphrase backup AI (min. 6 karakter)", settings.aiBackupPassphrase, false).asSecret()
                 c.addView(editBackupPass.parentLayout())
                 c.addView(labelWithInfo(
                     "Backup ke GitHub", "Cara backup",
@@ -476,8 +476,8 @@ class AiSettingsActivity : CardPageActivity() {
                     setTextColor(color(R.color.text_primary))
                     setTypeface(typeface, Typeface.BOLD)
                 }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
-                addView(pill(if (aiOn) "AI AKTIF" else "AI MATI", if (aiOn) 0xFF5FD38D.toInt() else 0xFF8A9A9A.toInt()))
-                addView(pill(if (isStrict) "KETAT" else "BEBAS", if (isStrict) 0xFFFFB020.toInt() else 0xFF7C9CFF.toInt()))
+                addView(pill(if (aiOn) "AI AKTIF" else "AI MATI", if (aiOn) color(R.color.success) else color(R.color.text_secondary)))
+                addView(pill(if (isStrict) "KETAT" else "BEBAS", if (isStrict) color(R.color.warning) else color(R.color.info)))
             })
             row.addView(TextView(this).apply {
                 text = aiReason + if (isStrict) " Platform ketat: hanya dibalas jika ada kode produk atau kata kunci." else ""
@@ -544,7 +544,7 @@ class AiSettingsActivity : CardPageActivity() {
             row.addView(View(this).apply {
                 background = GradientDrawable().apply {
                     shape = GradientDrawable.OVAL
-                    setColor(if (resting) 0xFFFFB020.toInt() else color(R.color.accent))
+                    setColor(if (resting) color(R.color.warning) else color(R.color.accent))
                 }
                 layoutParams = LinearLayout.LayoutParams(dp(10), dp(10)).apply { marginEnd = dp(10) }
             })
@@ -565,10 +565,20 @@ class AiSettingsActivity : CardPageActivity() {
             row.addView(MaterialButton(this, null, com.google.android.material.R.attr.borderlessButtonStyle).apply {
                 text = "Hapus"
                 setTextColor(color(R.color.accent_warm))
+                // Removing a key used to happen on one tap with no warning.
                 setOnClickListener {
-                    keys.removeAt(index)
-                    dirty = true
-                    renderKeys()
+                    AlertDialog.Builder(this@AiSettingsActivity)
+                        .setTitle("Hapus API key \"${key.label}\"?")
+                        .setMessage("Key ini tidak dipakai lagi setelah kamu menekan Simpan.")
+                        .setPositiveButton("Hapus") { _, _ ->
+                            if (index < keys.size && keys[index] == key) {
+                                keys.removeAt(index)
+                                dirty = true
+                                renderKeys()
+                            }
+                        }
+                        .setNegativeButton("Batal", null)
+                        .show()
                 }
             })
             keysContainer.addView(row)
@@ -581,7 +591,7 @@ class AiSettingsActivity : CardPageActivity() {
             setPadding(dp(20), dp(8), dp(20), 0)
         }
         val label = field("Label (mis. Akun 1)", "Akun ${keys.size + 1}", false)
-        val key = field("API key (AIza…)", "", false)
+        val key = field("API key (AIza…)", "", false).asSecret()
         box.addView(label.parentLayout())
         box.addView(key.parentLayout())
         AlertDialog.Builder(this)
@@ -915,7 +925,7 @@ class AiSettingsActivity : CardPageActivity() {
         val accent = when (step.kind) {
             TraceStep.Kind.OK -> color(R.color.accent)
             TraceStep.Kind.FINAL -> color(R.color.accent)
-            TraceStep.Kind.WARN -> 0xFFFFB020.toInt()
+            TraceStep.Kind.WARN -> color(R.color.warning)
             TraceStep.Kind.FAIL -> color(R.color.accent_warm)
             TraceStep.Kind.INFO -> color(R.color.field_hint)
         }

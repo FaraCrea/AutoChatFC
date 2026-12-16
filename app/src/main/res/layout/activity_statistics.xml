@@ -25,7 +25,7 @@
                 android:background="@drawable/bubble_info"
                 android:padding="12dp">
                 <TextView android:id="@+id/valTotalReplies" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/accent" android:textSize="22sp" android:textStyle="bold" android:text="0" />
-                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/text_primary" android:textSize="12sp" android:text="Total Replies" />
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/text_primary" android:textSize="12sp" android:text="Total balasan" />
             </LinearLayout>
 
             <LinearLayout
@@ -37,7 +37,7 @@
                 android:background="@drawable/bubble_info"
                 android:padding="12dp">
                 <TextView android:id="@+id/valMessagesReceived" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/accent" android:textSize="22sp" android:textStyle="bold" android:text="0" />
-                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/text_primary" android:textSize="12sp" android:text="Messages Received" />
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/text_primary" android:textSize="12sp" android:text="Pesan masuk" />
             </LinearLayout>
 
             <LinearLayout
@@ -49,7 +49,7 @@
                 android:background="@drawable/bubble_info"
                 android:padding="12dp">
                 <TextView android:id="@+id/valResponseRate" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/accent" android:textSize="22sp" android:textStyle="bold" android:text="0%" />
-                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/text_primary" android:textSize="12sp" android:text="Response Rate" />
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/text_primary" android:textSize="12sp" android:text="Tingkat balas" />
             </LinearLayout>
 
         </LinearLayout>
@@ -68,7 +68,7 @@
                 android:background="@drawable/bubble_info"
                 android:padding="12dp">
                 <TextView android:id="@+id/valRepliesToday" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/accent" android:textSize="22sp" android:textStyle="bold" android:text="0" />
-                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/text_primary" android:textSize="12sp" android:text="Replies Today" />
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/text_primary" android:textSize="12sp" android:text="Balasan hari ini" />
             </LinearLayout>
 
             <LinearLayout
@@ -80,7 +80,7 @@
                 android:background="@drawable/bubble_info"
                 android:padding="12dp">
                 <TextView android:id="@+id/valBestDay" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/accent" android:textSize="22sp" android:textStyle="bold" android:text="-" />
-                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/text_primary" android:textSize="12sp" android:text="Best Day" />
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/text_primary" android:textSize="12sp" android:text="Hari tersibuk" />
             </LinearLayout>
 
             <LinearLayout
@@ -92,7 +92,7 @@
                 android:background="@drawable/bubble_info"
                 android:padding="12dp">
                 <TextView android:id="@+id/valTimeSaved" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/accent" android:textSize="22sp" android:textStyle="bold" android:text="0s" />
-                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/text_primary" android:textSize="12sp" android:text="Time Saved" />
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/text_primary" android:textSize="12sp" android:text="Waktu dihemat" />
             </LinearLayout>
 
         </LinearLayout>
@@ -111,7 +111,7 @@
                 android:background="@drawable/bubble_info"
                 android:padding="12dp">
                 <TextView android:id="@+id/valUniqueContacts" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/accent" android:textSize="22sp" android:textStyle="bold" android:text="0" />
-                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/text_primary" android:textSize="12sp" android:text="Unique Contacts" />
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/text_primary" android:textSize="12sp" android:text="Kontak unik" />
             </LinearLayout>
 
             <LinearLayout
@@ -123,7 +123,7 @@
                 android:background="@drawable/bubble_info"
                 android:padding="12dp">
                 <TextView android:id="@+id/valActiveRules" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/accent" android:textSize="22sp" android:textStyle="bold" android:text="0" />
-                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/text_primary" android:textSize="12sp" android:text="Active Rules" />
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/text_primary" android:textSize="12sp" android:text="Rule aktif" />
             </LinearLayout>
 
             <LinearLayout
@@ -135,7 +135,7 @@
                 android:background="@drawable/bubble_info"
                 android:padding="12dp">
                 <TextView android:id="@+id/valDayStreak" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/accent" android:textSize="22sp" android:textStyle="bold" android:text="0" />
-                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/text_primary" android:textSize="12sp" android:text="Day Streak" />
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/text_primary" android:textSize="12sp" android:text="Hari beruntun" />
             </LinearLayout>
 
         </LinearLayout>
@@ -188,21 +188,21 @@
 
             <TextView
                 style="@style/Widget.AutoResponder.SectionHeader"
-                android:text="Activity" />
+                android:text="Aktivitas" />
 
-            <TextView style="@style/Widget.AutoResponder.CardTitle" android:text="Replies per Day" />
+            <TextView style="@style/Widget.AutoResponder.CardTitle" android:text="Balasan per hari" />
             <TextView
                 android:id="@+id/textRepliesPerDay"
                 style="@style/Widget.AutoResponder.CardBody"
                 android:text="Belum ada data" />
 
-            <TextView style="@style/Widget.AutoResponder.CardTitle" android:text="By Day of Week" />
+            <TextView style="@style/Widget.AutoResponder.CardTitle" android:text="Per hari dalam seminggu" />
             <TextView
                 android:id="@+id/textByDayOfWeek"
                 style="@style/Widget.AutoResponder.CardBody"
                 android:text="Belum ada data" />
 
-            <TextView style="@style/Widget.AutoResponder.CardTitle" android:text="By Hour of Day" />
+            <TextView style="@style/Widget.AutoResponder.CardTitle" android:text="Per jam" />
             <TextView
                 android:id="@+id/textByHour"
                 style="@style/Widget.AutoResponder.CardBody"
@@ -221,9 +221,9 @@
 
             <TextView
                 style="@style/Widget.AutoResponder.SectionHeader"
-                android:text="Distribution" />
+                android:text="Sebaran" />
 
-            <TextView style="@style/Widget.AutoResponder.CardTitle" android:text="Individual vs Grup/Marketplace" />
+            <TextView style="@style/Widget.AutoResponder.CardTitle" android:text="Pribadi vs Grup/Marketplace" />
             <TextView
                 android:id="@+id/textDistribution"
                 style="@style/Widget.AutoResponder.CardBody"
@@ -240,7 +240,7 @@
 
         </LinearLayout>
 
-        <!-- Card: Top Performers -->
+        <!-- Card: Paling aktif -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -251,15 +251,15 @@
 
             <TextView
                 style="@style/Widget.AutoResponder.SectionHeader"
-                android:text="Top Performers" />
+                android:text="Paling aktif" />
 
-            <TextView style="@style/Widget.AutoResponder.CardTitle" android:text="Top Contacts" />
+            <TextView style="@style/Widget.AutoResponder.CardTitle" android:text="Kontak teratas" />
             <TextView
                 android:id="@+id/textTopContacts"
                 style="@style/Widget.AutoResponder.CardBody"
                 android:text="Belum ada data" />
 
-            <TextView style="@style/Widget.AutoResponder.CardTitle" android:text="Top Rules" />
+            <TextView style="@style/Widget.AutoResponder.CardTitle" android:text="Rule teratas" />
             <TextView
                 android:id="@+id/textTopRules"
                 style="@style/Widget.AutoResponder.CardBody"
@@ -267,7 +267,7 @@
 
         </LinearLayout>
 
-        <!-- Card: Message Insights -->
+        <!-- Card: Wawasan pesan -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -278,9 +278,9 @@
 
             <TextView
                 style="@style/Widget.AutoResponder.SectionHeader"
-                android:text="Message Insights" />
+                android:text="Wawasan pesan" />
 
-            <TextView style="@style/Widget.AutoResponder.CardTitle" android:text="Most Common Triggers" />
+            <TextView style="@style/Widget.AutoResponder.CardTitle" android:text="Pemicu paling sering (porsi dari semua balasan)" />
             <TextView
                 android:id="@+id/textCommonTriggers"
                 style="@style/Widget.AutoResponder.CardBody"

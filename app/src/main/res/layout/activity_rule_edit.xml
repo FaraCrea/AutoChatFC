@@ -149,7 +149,7 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="Exact match"
+                        android:text="Sama persis"
                         android:checked="true" />
 
                     <ImageButton
@@ -172,7 +172,7 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="Wildcard (*)" />
+                        android:text="Pola bintang (*)" />
 
                     <ImageButton
                         android:id="@+id/infoWildcard"
@@ -194,7 +194,7 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="Similarity match" />
+                        android:text="Mirip (salah ketik tetap cocok)" />
 
                     <ImageButton
                         android:id="@+id/infoSimilarity"
@@ -216,7 +216,7 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="RegEx (expert)" />
+                        android:text="RegEx (untuk ahli)" />
 
                     <ImageButton
                         android:id="@+id/infoRegex"
@@ -238,7 +238,7 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="Welcome message (kontak baru)" />
+                        android:text="Sapaan untuk kontak baru" />
 
                     <ImageButton
                         android:id="@+id/infoWelcome"
@@ -257,7 +257,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
-                android:text="Case sensitive (bedakan huruf besar/kecil)" />
+                android:text="Bedakan huruf besar dan kecil" />
 
         </LinearLayout>
 
@@ -336,7 +336,7 @@
                     android:id="@+id/radioSendFirst"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="1"
+                    android:text="Pertama"
                     android:checked="true" />
 
                 <RadioButton
@@ -344,14 +344,14 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="16dp"
-                    android:text="All" />
+                    android:text="Semua" />
 
                 <RadioButton
                     android:id="@+id/radioSendRandom"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="16dp"
-                    android:text="Random" />
+                    android:text="Acak" />
 
             </RadioGroup>
 
@@ -359,7 +359,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
-                android:text="Berlaku kalau Teks Balasan diisi lebih dari 1 baris (1 baris = 1 varian). &quot;1&quot; = selalu kirim varian pertama. &quot;All&quot; = kirim semua varian sebagai pesan terpisah. &quot;Random&quot; = kirim 1 varian acak tiap kali rule kepicu."
+                android:text="Berlaku kalau Teks Balasan diisi lebih dari 1 baris (1 baris = 1 varian). &quot;Pertama&quot; = selalu kirim varian pertama. &quot;Semua&quot; = kirim semua varian sebagai pesan terpisah. &quot;Acak&quot; = kirim 1 varian acak tiap kali rule kepicu."
                 android:textColor="@color/field_label"
                 android:textSize="12sp" />
 
@@ -443,7 +443,7 @@
                     android:id="@+id/radioIndividual"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Individual" />
+                    android:text="Pribadi" />
 
                 <RadioButton
                     android:id="@+id/radioMarketplace"
@@ -457,7 +457,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="16dp"
-                    android:text="Both"
+                    android:text="Keduanya"
                     android:checked="true" />
 
             </RadioGroup>
@@ -506,7 +506,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Conditions"
+                android:text="Syarat tambahan"
                 android:textColor="@color/accent"
                 android:textSize="18sp"
                 android:textStyle="bold" />
@@ -516,7 +516,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
-                android:text="Reply hanya di jadwal tertentu" />
+                android:text="Balas hanya di jadwal tertentu" />
 
             <com.google.android.material.textfield.TextInputLayout
                 style="@style/Widget.AutoResponder.TextInputLayout"
@@ -585,7 +585,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
-                android:text="Reply hanya jika rule lain baru trigger dalam X detik" />
+                android:text="Balas hanya jika rule lain baru terpicu dalam X detik" />
 
             <com.google.android.material.textfield.TextInputLayout
                 style="@style/Widget.AutoResponder.TextInputLayout"
@@ -614,7 +614,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
-                android:text="Reply hanya dengan probabilitas tertentu" />
+                android:text="Balas hanya dengan peluang tertentu (%)" />
 
             <com.google.android.material.textfield.TextInputLayout
                 style="@style/Widget.AutoResponder.TextInputLayout"
@@ -643,31 +643,31 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
-                android:text="Reply hanya jika layar mati/terkunci" />
+                android:text="Balas hanya saat layar mati atau terkunci" />
 
             <CheckBox
                 android:id="@+id/checkCharging"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Reply hanya jika device sedang charging" />
+                android:text="Balas hanya saat HP sedang dicas" />
 
             <CheckBox
                 android:id="@+id/checkRingerSilent"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Reply hanya jika ringer silent" />
+                android:text="Balas hanya saat HP mode senyap" />
 
             <CheckBox
                 android:id="@+id/checkDnd"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Reply hanya jika Do Not Disturb aktif" />
+                android:text="Balas hanya saat mode Jangan Ganggu aktif" />
 
             <CheckBox
                 android:id="@+id/checkCarMode"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Reply hanya jika car mode aktif" />
+                android:text="Balas hanya saat mode mobil aktif" />
 
         </LinearLayout>
 
@@ -736,7 +736,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
-                android:text="Conversation flow"
+                android:text="Alur percakapan"
                 android:textColor="@color/accent"
                 android:textSize="18sp"
                 android:textStyle="bold" />
@@ -792,7 +792,7 @@
                 android:id="@+id/checkPriorityNotification"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Tampilkan notifikasi saat auto-reply terkirim" />
+                android:text="Tampilkan notifikasi saat balasan otomatis terkirim" />
 
             <CheckBox
                 android:id="@+id/checkEnabled"
@@ -811,8 +811,9 @@
             android:text="@string/save"
             android:layout_marginTop="16dp" />
 
-        <Button
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/buttonDelete"
+            style="@style/Widget.AutoResponder.Button.Danger"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="@string/delete"

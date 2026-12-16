@@ -123,7 +123,7 @@ class ActivityLogActivity : LockProtectedActivity() {
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
         menu.add(0, MENU_COPY, 0, "Salin").setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS or MenuItem.SHOW_AS_ACTION_WITH_TEXT)
-        menu.add(0, MENU_REFRESH, 1, "Refresh").setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS or MenuItem.SHOW_AS_ACTION_WITH_TEXT)
+        menu.add(0, MENU_REFRESH, 1, "Muat ulang").setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS or MenuItem.SHOW_AS_ACTION_WITH_TEXT)
         return true
     }
 
@@ -414,11 +414,12 @@ class ActivityLogActivity : LockProtectedActivity() {
             val kind = LogClassifier.kindOf(e)
             val tint = when (kind) {
                 LogKind.RULE -> ContextCompat.getColor(holder.itemView.context, R.color.accent)
-                LogKind.AI -> 0xFF7C9CFF.toInt()
-                LogKind.DATA -> 0xFF5FD38D.toInt()
-                LogKind.TEMPLATE -> 0xFFFFB020.toInt()
+                LogKind.AI -> ContextCompat.getColor(holder.itemView.context, R.color.info)
+                LogKind.DATA -> ContextCompat.getColor(holder.itemView.context, R.color.success)
+                LogKind.TEMPLATE -> ContextCompat.getColor(holder.itemView.context, R.color.warning)
                 LogKind.NOT_REPLIED -> ContextCompat.getColor(holder.itemView.context, R.color.accent_warm)
-                LogKind.SYSTEM -> ContextCompat.getColor(holder.itemView.context, R.color.divider)
+                // Light grey (was the divider colour): the dark badge text was unreadable on it.
+                LogKind.SYSTEM -> ContextCompat.getColor(holder.itemView.context, R.color.text_secondary)
             }
             holder.bar.setBackgroundColor(tint)
             holder.badge.text = LogClassifier.kindLabel(kind).uppercase()

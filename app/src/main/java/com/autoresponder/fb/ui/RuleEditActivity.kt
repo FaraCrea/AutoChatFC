@@ -20,6 +20,7 @@ import com.autoresponder.fb.databinding.ActivityRuleEditBinding
 import kotlinx.coroutines.launch
 
 private const val KEY_FORM_POPULATED = "form_populated"
+private const val KEY_NEXT_RULE_POS = "next_rule_pos"
 
 class RuleEditActivity : LockProtectedActivity() {
 
@@ -45,6 +46,10 @@ class RuleEditActivity : LockProtectedActivity() {
         binding = ActivityRuleEditBinding.inflate(layoutInflater)
         setContentView(binding.root)
         val wasFormPopulated = savedInstanceState?.getBoolean(KEY_FORM_POPULATED, false) ?: false
+        // Keep the flag across a SECOND rotation too, otherwise that one re-reads the DB copy
+        // and wipes unsaved edits.
+        formPopulated = wasFormPopulated
+        val savedNextRulePos = savedInstanceState?.getInt(KEY_NEXT_RULE_POS, -1) ?: -1
 
         repository = RuleRepository(applicationContext)
         settings = SettingsPrefs(applicationContext)
@@ -92,6 +97,11 @@ class RuleEditActivity : LockProtectedActivity() {
                 R.layout.spinner_item,
                 listOf("(Tidak ada)") + otherRules.map { it.triggerText }
             ).apply { setDropDownViewResource(R.layout.spinner_item) }
+            // The adapter is attached after Android's own state restore, so the chosen
+            // "next rule" was lost on rotation. Put it back by hand.
+            if (savedNextRulePos in 0 until (otherRules.size + 1)) {
+                binding.spinnerNextRule.setSelection(savedNextRulePos)
+            }
 
             if (ruleId != -1L) {
                 val rule = repository.getById(ruleId)
@@ -129,6 +139,7 @@ class RuleEditActivity : LockProtectedActivity() {
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         outState.putBoolean(KEY_FORM_POPULATED, formPopulated)
+        outState.putInt(KEY_NEXT_RULE_POS, binding.spinnerNextRule.selectedItemPosition)
     }
 
     // Tracks whichever dialog this Activity most recently showed (match-type info OR the
@@ -149,6 +160,7 @@ class RuleEditActivity : LockProtectedActivity() {
     override fun onDestroy() {
         super.onDestroy()
         currentInfoDialog?.dismiss()
+        deleteDialog?.dismiss()
     }
 
     private fun showPlaceholderPicker() {
@@ -343,7 +355,8 @@ class RuleEditActivity : LockProtectedActivity() {
 
         val minDelay = binding.editDelayMin.text.toString().toIntOrNull() ?: 0
         val maxDelay = binding.editDelayMax.text.toString().toIntOrNull() ?: 0
-        val startHour = (binding.editScheduleStartHour.text.toString().toIntOrNull() ?: 0).coerceIn(0, 24)
+        // Start is an hour of the day (0..23); 24 there meant "never starts". End keeps 24 = midnight.
+        val startHour = (binding.editScheduleStartHour.text.toString().toIntOrNull() ?: 0).coerceIn(0, 23)
         val endHour = (binding.editScheduleEndHour.text.toString().toIntOrNull() ?: 24).coerceIn(0, 24)
         val cooldownSeconds = (binding.editCooldownSeconds.text.toString().toIntOrNull() ?: 0).coerceAtLeast(0)
         val probabilityPercent = (binding.editProbabilityPercent.text.toString().toIntOrNull() ?: 100).coerceIn(0, 100)
@@ -387,21 +400,48 @@ class RuleEditActivity : LockProtectedActivity() {
             platforms = selectedPlatforms()
         )
 
+        // A fast double tap on Simpan used to insert the same new rule twice.
+        if (saving) return
+        saving = true
+        binding.buttonSave.isEnabled = false
         lifecycleScope.launch {
-            if (existingRule == null) {
-                repository.save(rule)
+            val ok = runCatching {
+                if (existingRule == null) {
+                    repository.save(rule)
+                } else {
+                    repository.update(rule)
+                }
+            }.isSuccess
+            if (ok) {
+                Toast.makeText(this@RuleEditActivity, "Rule disimpan", Toast.LENGTH_SHORT).show()
+                finish()
             } else {
-                repository.update(rule)
+                saving = false
+                binding.buttonSave.isEnabled = true
+                Toast.makeText(this@RuleEditActivity, "Gagal menyimpan rule, coba lagi", Toast.LENGTH_LONG).show()
             }
-            finish()
         }
     }
 
+    private var saving = false
+    private var deleteDialog: androidx.appcompat.app.AlertDialog? = null
+
+    // Delete used to happen instantly on one tap, with no way back.
     private fun delete() {
         val rule = existingRule ?: return
-        lifecycleScope.launch {
-            repository.delete(rule)
-            finish()
-        }
+        if (deleteDialog?.isShowing == true) return
+        deleteDialog = androidx.appcompat.app.AlertDialog.Builder(this)
+            .setTitle("Hapus rule?")
+            .setMessage("Rule \"${rule.triggerText}\" akan dihapus permanen.")
+            .setPositiveButton("Hapus") { _, _ ->
+                lifecycleScope.launch {
+                    repository.delete(rule)
+                    Toast.makeText(this@RuleEditActivity, "Rule dihapus", Toast.LENGTH_SHORT).show()
+                    finish()
+                }
+            }
+            .setNegativeButton("Batal", null)
+            .create()
+            .also { it.show() }
     }
 }

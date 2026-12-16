@@ -32,7 +32,7 @@ class RuleAdapter(
         fun bind(rule: Rule) {
             binding.textTrigger.text = rule.triggerVariants.joinToString(" / ")
             binding.textReply.text = rule.replyText
-            binding.textMeta.text = "${rule.matchType} · ${if (rule.enabled) "Aktif" else "Nonaktif"}"
+            binding.textMeta.text = "${matchTypeShortLabel(rule.matchType)} · ${if (rule.enabled) "Aktif" else "Nonaktif"}"
             // Switch state is set with the listener detached, then re-attached, so binding a row (or a
             // DiffUtil refresh) never counts as the user flipping it.
             binding.switchEnabled.setOnCheckedChangeListener(null)
@@ -68,4 +68,14 @@ class RuleAdapter(
             override fun areContentsTheSame(oldItem: Rule, newItem: Rule) = oldItem == newItem
         }
     }
+}
+
+// Short Indonesian label for the rule list (the enum name like "SIMILARITY" meant nothing to
+// non-technical users).
+private fun matchTypeShortLabel(type: com.autoresponder.fb.data.MatchType): String = when (type) {
+    com.autoresponder.fb.data.MatchType.EXACT -> "Sama persis"
+    com.autoresponder.fb.data.MatchType.WILDCARD -> "Pola *"
+    com.autoresponder.fb.data.MatchType.SIMILARITY -> "Mirip"
+    com.autoresponder.fb.data.MatchType.REGEX -> "RegEx"
+    com.autoresponder.fb.data.MatchType.WELCOME -> "Sapaan kontak baru"
 }

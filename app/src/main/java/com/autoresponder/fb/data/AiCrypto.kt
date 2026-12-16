@@ -50,9 +50,18 @@ object AiCrypto {
         }
     }
 
+    // 150k PBKDF2 rounds cost noticeable CPU (and battery) on a phone. The stock file is
+    // re-fetched with the same salt until it changes, so remember the last derived key.
+    private class CachedKey(val passphrase: String, val salt: ByteArray, val key: SecretKeySpec)
+
+    @Volatile
+    private var lastKey: CachedKey? = null
+
     private fun deriveKey(passphrase: String, salt: ByteArray): SecretKeySpec {
+        lastKey?.let { if (it.passphrase == passphrase && it.salt.contentEquals(salt)) return it.key }
         val spec = PBEKeySpec(passphrase.toCharArray(), salt, ITERATIONS, 256)
         val bytes = SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256").generateSecret(spec).encoded
-        return SecretKeySpec(bytes, "AES")
+        spec.clearPassword()
+        return SecretKeySpec(bytes, "AES").also { lastKey = CachedKey(passphrase, salt.copyOf(), it) }
     }
 }

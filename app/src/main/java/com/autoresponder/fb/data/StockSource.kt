@@ -22,7 +22,7 @@ object StockSource {
     private const val MAX_NAME_INDEX = 150
 
     /** Forgets every downloaded file, so the next read goes to the network ("Tes baca stok"). */
-    fun clearCache() = cache.clear()
+    fun clearCache() { cache.clear(); failedAt.clear() }
 
     internal data class Snapshot(val branch: String, val updatedAt: String, val items: List<Item>)
 
@@ -40,6 +40,8 @@ object StockSource {
     data class Lookup(val text: String, val matchedCodes: List<String>)
 
     private val cache = java.util.concurrent.ConcurrentHashMap<String, Pair<Long, Snapshot>>()
+    private val failedAt = java.util.concurrent.ConcurrentHashMap<String, Long>()
+    private const val FAIL_CACHE_MILLIS = 30_000L
 
     /** Items of the product(s) whose code appears in the listing title / message, with those codes. */
     /** [branches] = every store whose file was loaded (a product may exist in only some of them). */
@@ -233,10 +235,13 @@ object StockSource {
     private fun load(url: String, passphrase: String): Snapshot? {
         val now = System.currentTimeMillis()
         cache[url]?.let { (at, snap) -> if (now - at < CACHE_MILLIS) return snap }
+                // Failed downloads are remembered briefly too: with no network every incoming message used to
+        // re-download each file (several times per message, 15 s timeouts each), draining battery.
+        failedAt[url]?.let { if (now - it < FAIL_CACHE_MILLIS) return null }
         return runCatching {
             val plain = RemoteText.fetch(url, passphrase) ?: return@runCatching null
-            parseSnapshot(plain).also { cache[url] = now to it }
-        }.getOrNull()
+            parseSnapshot(plain).also { cache[url] = now to it; failedAt.remove(url) }
+        }.getOrNull().also { if (it == null) failedAt[url] = now }
     }
 }
 

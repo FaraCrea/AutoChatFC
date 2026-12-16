@@ -36,22 +36,27 @@
 
         <activity
             android:name=".ui.RuleListActivity"
+            android:label="Kelola Rule"
             android:exported="false" />
 
         <activity
             android:name=".ui.RuleEditActivity"
+            android:label="Atur Rule"
             android:exported="false" />
 
         <activity
             android:name=".ui.SettingsActivity"
+            android:label="Pengaturan"
             android:exported="false" />
 
         <activity
             android:name=".ui.TestRuleActivity"
+            android:label="Uji Rule"
             android:exported="false" />
 
         <activity
             android:name=".ui.StatisticsActivity"
+            android:label="Statistik"
             android:exported="false" />
 
         <activity
@@ -70,15 +75,19 @@
 
         <activity
             android:name=".ui.AboutActivity"
+            android:label="Tentang Aplikasi"
             android:exported="false" />
 
         <activity
             android:name=".ui.TermsActivity"
+            android:label="Syarat &amp; Ketentuan"
             android:exported="false" />
 
         <activity
             android:name=".ui.ActivationActivity"
-            android:exported="false" />
+            android:label="Aktivasi"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
 
 
         <activity

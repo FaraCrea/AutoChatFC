@@ -31,6 +31,19 @@ abstract class LockProtectedActivity : AppCompatActivity() {
         lockSettings = SettingsPrefs(applicationContext)
     }
 
+    override fun onPostCreate(savedInstanceState: Bundle?) {
+        super.onPostCreate(savedInstanceState)
+        // Back arrow on every inner screen: a beginner otherwise had no visible way back besides the
+        // system gesture. The dashboard is the root, so it gets none.
+        if (this !is MainActivity) supportActionBar?.setDisplayHomeAsUpEnabled(true)
+    }
+
+    /** The toolbar arrow behaves exactly like the system Back (screens that guard unsaved edits still do). */
+    override fun onSupportNavigateUp(): Boolean {
+        onBackPressedDispatcher.onBackPressed()
+        return true
+    }
+
     override fun onResume() {
         super.onResume()
         // Re-derived on every resume (not just onCreate) so toggling App Lock in Settings takes
