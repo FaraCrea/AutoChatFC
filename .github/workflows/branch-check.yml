@@ -1,5 +1,6 @@
 # Compiles the app and runs the unit tests for the redesign branch only.
 # No secrets, no signing, no release: it never touches main or the release repo.
+# Tests that read tools/info-produk.txt fail here because that private file is not in git.
 name: Branch check
 
 on:
@@ -24,7 +25,7 @@ jobs:
         with:
           gradle-version: "8.7"
       - name: Compile debug build and run unit tests
-        run: gradle --no-daemon assembleDebug testDebugUnitTest lintDebug
+        run: gradle --no-daemon --continue assembleDebug testDebugUnitTest lintDebug
       - name: Keep test and lint reports
         if: always()
         uses: actions/upload-artifact@v4
